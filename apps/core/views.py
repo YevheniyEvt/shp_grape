@@ -1,5 +1,8 @@
 """API views of the core app."""
 
+import hmac
+
+from django.conf import settings
 from django.http import Http404
 from django.utils import translation
 from django.views.i18n import JSONCatalog
@@ -10,7 +13,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.core import services
+from apps.core import monitoring, services
 
 
 class HealthView(APIView):
@@ -75,3 +78,31 @@ class TranslationCatalogView(JSONCatalog):
             raise Http404("Unsupported language")
         with translation.override(lang):
             return super().get(request, *args, **kwargs)
+
+
+class SentryWebhookView(APIView):
+    """
+    Relay Sentry alerts (mostly frontend errors) to the service Telegram chat.
+
+    Protected by the shared secret in the `X-Webhook-Secret` header; answers 404 while
+    `SENTRY_WEBHOOK_SECRET` is not configured.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(exclude=True)
+    def post(self, request: Request) -> Response:
+        secret = settings.SENTRY_WEBHOOK_SECRET
+        if not secret:
+            raise Http404
+        given = request.headers.get("X-Webhook-Secret", "")
+        if not hmac.compare_digest(given.encode(), secret.encode()):
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        alert = monitoring.sentry_webhook_alert(
+            request.data if isinstance(request.data, dict) else {}
+        )
+        if alert:
+            text, level, key = alert
+            monitoring.send_ops_alert(text, level, dedup_key=key)
+        return Response(status=status.HTTP_204_NO_CONTENT)

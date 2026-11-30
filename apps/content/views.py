@@ -48,11 +48,14 @@ class HomeView(PublicAPIMixin, APIView):
     def get(self, request: Request) -> Response:
         settings = SiteSettings.get_solo()
         content = selectors.home_content()
+
+        def absolute(rendition) -> str | None:
+            return request.build_absolute_uri(rendition.url) if settings.hero_image else None
+
         data = {
             "welcome": settings.welcome,
-            "hero_image": request.build_absolute_uri(settings.hero.url)
-            if settings.hero_image
-            else None,
+            "hero_image": absolute(settings.hero),
+            "hero_image_mobile": absolute(settings.hero_mobile),
             "latest_news": content.latest_news,
             "featured_varieties": content.featured_varieties,
             "latest_articles": content.latest_articles,
@@ -162,5 +165,37 @@ class PhotoFeedView(PublicAPIMixin, APIView):
                 "results": FeedPhotoSerializer(
                     photos, many=True, context={"request": request}
                 ).data,
+            }
+        )
+
+
+class SitemapView(PublicAPIMixin, APIView):
+    """Slugs and last-change dates of all public detail pages, for the sitemap and 404 checks."""
+
+    @extend_schema(
+        responses=inline_serializer(
+            name="SitemapEntries",
+            fields={
+                section: inline_serializer(
+                    name=f"Sitemap{section.title()}Entry",
+                    fields={
+                        "slug": serializers.SlugField(),
+                        "updated_at": serializers.DateTimeField(),
+                    },
+                    many=True,
+                )
+                for section in selectors.SITEMAP_SECTIONS
+            },
+        )
+    )
+    def get(self, request: Request) -> Response:
+        entries = selectors.sitemap_entries()
+        return Response(
+            {
+                section: [
+                    {"slug": item["slug"], "updated_at": item["updated_at"].isoformat()}
+                    for item in items
+                ]
+                for section, items in entries.items()
             }
         )

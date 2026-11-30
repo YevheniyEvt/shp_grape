@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
+import packageJson from "./package.json";
+import { legacyRedirects } from "./src/config/legacy-redirects";
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The release reported to Sentry (same SemVer as the backend).
+  env: { NEXT_PUBLIC_APP_VERSION: packageJson.version },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +15,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // Old site URLs → new pages (301). They run before `src/proxy.ts`.
+  async redirects() {
+    return legacyRedirects();
   },
 };
 

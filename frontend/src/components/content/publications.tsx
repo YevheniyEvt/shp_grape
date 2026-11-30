@@ -5,9 +5,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Pagination } from "@/components/common/pagination";
+import { JsonLd } from "@/components/common/json-ld";
 import { RichText } from "@/components/common/rich-text";
 import { PhotoAlbum } from "@/components/media/photo-album";
 import { YouTubeVideos } from "@/components/media/youtube-videos";
+import { pageAlternates, siteUrl } from "@/config/seo";
+import { article, breadcrumbs } from "@/config/structured-data";
 import { localizePath, type Locale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
 import {
@@ -82,6 +85,7 @@ export async function publicationMetadata(
   return {
     title: item.title,
     description,
+    alternates: pageAlternates(`/${kind}/${slug}`, locale),
     openGraph: {
       type: "article",
       title: item.title,
@@ -105,9 +109,21 @@ export async function PublicationView({
   const item = await loadPublication(kind, slug, locale);
   const href = (path: string) => localizePath(path, locale);
   const section = kind === "news" ? t("News") : t("Articles");
+  const absolute = (path: string) => siteUrl() + href(path);
+  const url = absolute(`/${kind}/${slug}`);
 
   return (
     <article className="mx-auto grid max-w-3xl gap-8">
+      <JsonLd
+        data={[
+          article(item, url, kind),
+          breadcrumbs([
+            [t("Home"), absolute("/")],
+            [section, absolute(`/${kind}`)],
+            [item.title, url],
+          ]),
+        ]}
+      />
       <nav aria-label={t("Breadcrumbs")}>
         <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
           <li>
@@ -147,7 +163,8 @@ export async function PublicationView({
           width={item.cover.width ?? 1600}
           height={item.cover.height ?? 900}
           sizes="(min-width: 768px) 768px, 100vw"
-          preload
+          loading="eager"
+          fetchPriority="high"
           unoptimized
           className="w-full rounded-xl object-cover"
         />

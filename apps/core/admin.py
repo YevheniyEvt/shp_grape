@@ -2,6 +2,9 @@
 
 from typing import Any
 
+from adminsortable2.admin import SortableAdminMixin as LibrarySortableAdminMixin
+from django.contrib import admin
+from django.contrib.admin import ActionLocation
 from django.http import HttpRequest
 
 
@@ -37,3 +40,22 @@ class AutoSlugAdminMixin:
             (title, {**options, "fields": _without(options["fields"], "slug")})
             for title, options in fieldsets
         ]
+
+
+class SortableAdminMixin(LibrarySortableAdminMixin):
+    """
+    `adminsortable2.admin.SortableAdminMixin` with the Django 6.1 `get_actions()` signature.
+
+    django-admin-sortable2 2.4 overrides `get_actions(request)` without `action_location`, which
+    Django 6.1 deprecates (`RemovedInDjango2028Warning`). Django checks the signature of the
+    most derived override, so this one forwards change-list actions (including the library's
+    "move to page" actions) and keeps the default for other locations. Drop it once the
+    library supports `action_location`.
+    """
+
+    def get_actions(  # type: ignore[override]
+        self, request: HttpRequest, action_location: ActionLocation = ActionLocation.CHANGE_LIST
+    ) -> dict:
+        if action_location == ActionLocation.CHANGE_LIST:
+            return super().get_actions(request)
+        return admin.ModelAdmin.get_actions(self, request, action_location)

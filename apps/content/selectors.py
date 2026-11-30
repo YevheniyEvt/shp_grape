@@ -6,7 +6,7 @@ from typing import Literal
 from django.db.models import CharField, Count, Prefetch, QuerySet, Value
 
 from apps.catalog.models import Variety, VarietyPhoto
-from apps.catalog.selectors import variety_list
+from apps.catalog.selectors import published_varieties, variety_list
 from apps.content.models import (
     Article,
     GalleryAlbum,
@@ -58,6 +58,27 @@ def album_list() -> QuerySet[GalleryAlbum]:
 
 def album_detail_queryset() -> QuerySet[GalleryAlbum]:
     return GalleryAlbum.objects.filter(is_published=True).prefetch_related(_cover_prefetch())
+
+
+SITEMAP_SECTIONS = ("varieties", "news", "articles", "albums")
+
+
+def sitemap_entries() -> dict[str, list[dict]]:
+    """
+    Slugs and last-change dates of every public detail page, by section.
+
+    Used for `sitemap.xml` and by the frontend proxy to answer unknown slugs with HTTP 404.
+    """
+    querysets = {
+        "varieties": published_varieties(),
+        "news": news_list(),
+        "articles": article_list(),
+        "albums": GalleryAlbum.objects.filter(is_published=True),
+    }
+    return {
+        section: list(queryset.order_by("pk").values("slug", "updated_at"))
+        for section, queryset in querysets.items()
+    }
 
 
 def featured_varieties(limit: int = HOME_FEATURED_VARIETIES) -> list[Variety]:

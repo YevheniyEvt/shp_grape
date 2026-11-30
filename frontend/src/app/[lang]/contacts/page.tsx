@@ -1,14 +1,22 @@
 import { MailIcon, MapPinIcon, PhoneIcon, UserIcon } from "lucide-react";
 import type { Metadata } from "next";
 
+import { JsonLd } from "@/components/common/json-ld";
 import { ContactForm } from "@/components/content/contact-form";
-import { mapEmbedUrl, phoneHref } from "@/config/site";
+import { pageAlternates, siteUrl } from "@/config/seo";
+import { mapEmbedUrl, phoneHref, siteName } from "@/config/site";
+import { localBusiness } from "@/config/structured-data";
+import { localizePath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
 import { getSiteSettings } from "@/lib/api/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getTranslator();
-  return { title: t("Contacts"), description: t("How to contact us and find the vineyard.") };
+  const { t, locale } = await getTranslator();
+  return {
+    title: t("Contacts"),
+    description: t("How to contact us and find the vineyard."),
+    alternates: pageAlternates("/contacts", locale),
+  };
 }
 
 export default async function ContactsPage() {
@@ -56,6 +64,13 @@ export default async function ContactsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
+      <JsonLd
+        data={localBusiness(
+          settings,
+          siteName(settings.site_name, { t }),
+          siteUrl() + localizePath("/", locale),
+        )}
+      />
       <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">{t("Contacts")}</h1>
 
       {cards.length > 0 && (

@@ -20,7 +20,12 @@ export function YouTubeVideos({
     <ul className="grid gap-4 sm:grid-cols-2">
       {videos.map((video) => (
         <li key={video.id} className="overflow-hidden rounded-xl">
-          <LiteYouTubeEmbed id={video.youtube_id} title={video.title || fallbackTitle} noCookie />
+          <LiteYouTubeEmbed
+            id={video.youtube_id}
+            title={video.title || fallbackTitle}
+            noCookie
+            lazyLoad
+          />
           {video.title && <p className="mt-2 text-sm font-medium">{video.title}</p>}
         </li>
       ))}

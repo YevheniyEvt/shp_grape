@@ -11,8 +11,7 @@ import { getLanguages, getTranslator } from "@/i18n/server";
 import { getAvailableLetters } from "@/lib/api/catalog";
 import { getSiteSettings } from "@/lib/api/content";
 
-import { LanguageSwitcher } from "./language-switcher";
-import { MobileMenu } from "./mobile-menu";
+import { DeferredLanguageSwitcher, DeferredMobileMenu } from "./deferred-menus";
 
 export async function Header() {
   const { t, locale } = await getTranslator();
@@ -91,7 +90,7 @@ export async function Header() {
 
         <div className="ml-auto flex items-center gap-1">
           <div className="hidden lg:block">
-            <LanguageSwitcher languages={languages} />
+            <DeferredLanguageSwitcher languages={languages} />
           </div>
           <Button variant="ghost" size="icon" asChild className="relative">
             <Link href={href("/cart")} aria-label={t("Cart")}>
@@ -99,7 +98,7 @@ export async function Header() {
               <CartCount />
             </Link>
           </Button>
-          <MobileMenu
+          <DeferredMobileMenu
             nav={nav}
             languages={languages}
             phones={settings.phones}

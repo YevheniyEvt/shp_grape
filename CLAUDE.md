@@ -29,6 +29,9 @@ just migrate / makemigrations [app]   # migrate also runs createcachetable
 just test [pytest args]    # e.g. just test apps/core/tests/test_api.py -k health
 just test-front            # Vitest
 just lint / fmt            # ruff + eslint + tsc + prettier
+just e2e [args]            # Playwright: production build on :3100 + API (order, redirects, 404)
+just translations          # missing uk strings in .po (--check fails CI) + DB objects without en
+just images                # generate missing imagekit renditions (after adding an ImageSpecField)
 just messages              # extract strings into locale/*/LC_MESSAGES/{django,djangojs}.po
 just compilemessages       # .po -> .mo (.mo files are not committed)
 just gen-api               # regenerate frontend/src/types/api.ts from the running API
@@ -82,7 +85,7 @@ To run a single test without `just`, use `uv run pytest path/to/test_file.py::te
   - `src/lib/api/catalog.ts`: cached server-only reads (`"use cache"` + `cacheLife`). Never import it into a Client Component; browser calls live in `src/lib/api/views.ts`.
 - **Catalog (stage 4):**
   - The URL is the state: `src/lib/catalog-query.ts` parses `searchParams` and builds canonical query strings (same names as the API filters). Client controls change the URL through `useCatalogNavigation`.
-  - Pages read `searchParams`/`params` inside `<Suspense>` so the title stays in the static shell (Cache Components). A `notFound()` inside the boundary keeps HTTP 200 and adds `noindex`.
+  - Pages read `searchParams`/`params` inside `<Suspense>` so the title stays in the static shell (Cache Components). Exception: the variety page is prerendered for every slug (`generateStaticParams` with `staticParams()` from `src/lib/known-slugs.ts`) and has no `<Suspense>`, so its LCP photo is in the static HTML.
   - Components: `src/components/catalog/` (card, filters, search, sort, alphabet, pagination) and `src/components/variety/` (gallery with yet-another-react-lightbox, price block, characteristics, videos with react-lite-youtube-embed, view counter, print).
   - Images use `next/image` with `unoptimized`: the backend already serves imagekit WebP renditions, and `width/height` from the API prevent layout shift.
   - Server-rendered presentational components take `t`/`locale` as props, so Vitest can render them without a server.
@@ -92,6 +95,11 @@ To run a single test without `just`, use `uv run pytest path/to/test_file.py::te
   - Components in `src/components/cart/` (add-to-cart button with a sonner toast, header count, cart view, checkout form). Pages: `/cart`, `/checkout`, `/order/success/[number]`, `/preorder`; the contacts form sends to `/api/contact/`.
   - Forms: react-hook-form + zod schemas built from the translator (`src/lib/form-schemas.ts`), shared pieces in `src/components/forms/` (`FormField`, `Honeypot`, `PhoneInput` with the `+380` mask from `src/lib/forms.ts`). Browser calls live in `src/lib/api/orders.ts` and return errors as values.
   - The cart is checked with `cart/validate` when the cart or checkout opens; the order sends the prices the customer saw, so any change comes back as 409 and updates the cart.
+- **SEO and polish (stage 7):**
+  - `src/config/seo.ts` (`siteUrl`, `pageAlternates` with canonical + hreflang, `indexingEnabled`: the site is `noindex` and closed in `robots.txt` until `NEXT_PUBLIC_SITE_INDEXING=true`), `src/config/structured-data.ts` (JSON-LD via `components/common/json-ld`), `app/sitemap.ts`, `app/robots.ts`, icons, OG image, `manifest`.
+  - Old site URLs: 301 from `src/config/legacy-redirects.ts` (`next.config.ts` `redirects()`).
+  - Real HTTP 404 for unknown detail slugs: `proxy.ts` checks them against `/api/content/sitemap/` (`src/lib/known-slugs.ts`, 1-minute memory cache) and rewrites to the catch-all not-found page.
+  - Performance: `npm run lighthouse` (`scripts/lighthouse.mjs`, median of `LIGHTHOUSE_RUNS` mobile runs against `next start -p 3100`, build with `NEXT_PUBLIC_SITE_INDEXING=true`). Keep the LCP photo light: `fetchPriority="high"`, the home hero uses `<picture>` with `hero_image_mobile`; `next/image` `preload` and `react-dom` `preconnect()` from Server Components do not reach `<head>`. Heavy client widgets (Sentry, lightbox, mobile menu, language switcher) load lazily.
 - **Tests:** `vitest.setup.ts` adds jest-dom, `cleanup` after each test and a `ResizeObserver` stub for Radix. Shared catalog fixtures are in `src/components/catalog/test-utils.ts`.
 
 ### Conventions
@@ -108,8 +116,9 @@ To run a single test without `just`, use `uv run pytest path/to/test_file.py::te
   - Commits use Conventional Commits in English, checked by a commitizen commit-msg hook. Pre-commit also runs ruff, prettier and eslint.
   - Each stage gets a branch `stage/NN-<name>` with a PR to `main`. CI is `.github/workflows/ci.yml`.
   - There is one SemVer version, in `pyproject.toml` and mirrored in `frontend/package.json`.
-- Monitoring (planned for stages 7–8, see `.context/04-monitoring.md`):
-  - Sentry for the backend and frontend;
-  - error alerts go to the admin's Telegram through `apps/core/monitoring.py` (deduplicated and rate-limited, disabled when no token is set);
+- Monitoring (see `.context/04-monitoring.md`; deploy wiring in stage 8):
+  - Sentry for the backend and frontend (disabled without a DSN, no personal data collected);
+  - `LOGGING`: readable text in development, JSON in production;
+  - error alerts go to the admin's Telegram through `apps/core/monitoring.py` (`send_ops_alert`, `TelegramAlertHandler`; deduplicated and rate-limited, disabled when no token is set); frontend errors arrive via `POST /api/ops/sentry-webhook/` (secret header);
   - never log customer personal data.
 - Prefer existing Django and React libraries over custom code.

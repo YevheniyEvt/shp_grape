@@ -37,6 +37,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run manage.py makemessages_frontend --check
+      - run: uv run manage.py translation_report --check --no-db
       - run: just compilemessages
       - run: uv run manage.py makemigrations --check --dry-run
       - run: just test

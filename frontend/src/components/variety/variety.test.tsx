@@ -138,7 +138,7 @@ describe("VarietyGallery", () => {
     expect(screen.getByTestId("photo-placeholder")).toBeInTheDocument();
   });
 
-  it("switches the large photo and opens the lightbox", () => {
+  it("switches the large photo and opens the lightbox", async () => {
     const photos = [
       makePhoto({ id: 1, alt: "First", medium: "http://api/1.webp" }),
       makePhoto({ id: 2, alt: "Second", medium: "http://api/2.webp" }),
@@ -152,8 +152,10 @@ describe("VarietyGallery", () => {
     const switched = screen.getByRole("button", { name: "Open photo 2 of 2" });
     expect(within(switched).getByRole("img")).toHaveAttribute("src", "http://api/2.webp");
 
+    // The lightbox is loaded on demand (`next/dynamic`).
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
     fireEvent.click(switched);
-    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });
 

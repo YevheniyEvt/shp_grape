@@ -274,6 +274,7 @@ class HomeSerializer(serializers.Serializer):
 
     welcome = serializers.CharField()
     hero_image = serializers.URLField(allow_null=True)
+    hero_image_mobile = serializers.URLField(allow_null=True)
     latest_news = NewsListSerializer(allow_null=True)
     featured_varieties = VarietyListSerializer(many=True)
     latest_articles = ArticleListSerializer(many=True)

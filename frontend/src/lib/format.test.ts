@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   formatDate,
@@ -22,6 +22,18 @@ describe("format", () => {
   it("formats prices in hryvnias", () => {
     expect(plain(formatPrice(1200, "uk"))).toBe("1 200 ₴");
     expect(plain(formatPrice(30, "en"))).toBe("UAH 30");
+  });
+
+  it("formats prices without Intl currency data, so server and browser agree", () => {
+    // Node and Chromium ship different ICU data: `currency` style gives "₴" in one and "грн"
+    // in the other, which broke hydration of the price block.
+    const spy = vi.spyOn(Intl, "NumberFormat");
+    formatPrice(30, "uk");
+    formatPrice(30, "en");
+    for (const [, options] of spy.mock.calls) expect(options?.style).not.toBe("currency");
+    spy.mockRestore();
+    expect(formatPrice(30, "uk")).toBe("30 ₴");
+    expect(formatPrice(30, "en")).toBe("UAH 30");
   });
 
   it("formats ranges", () => {

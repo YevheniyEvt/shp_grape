@@ -17,13 +17,14 @@ export function VarietyImage({
   rendition = "thumb",
   className,
   sizes,
-  preload = false,
+  eager = false,
 }: {
   photo: Photo | null | undefined;
   rendition?: Rendition;
   className?: string;
   sizes?: string;
-  preload?: boolean;
+  /** The likely LCP image: load it at once with high priority. */
+  eager?: boolean;
 }) {
   if (!photo) {
     return (
@@ -42,7 +43,8 @@ export function VarietyImage({
       width={photo.width ?? 1200}
       height={photo.height ?? 900}
       sizes={sizes}
-      preload={preload}
+      loading={eager ? "eager" : undefined}
+      fetchPriority={eager ? "high" : undefined}
       unoptimized
       className={cn("object-cover", className)}
     />

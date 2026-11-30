@@ -53,13 +53,13 @@ export function VarietyCard({
   href,
   locale,
   t,
-  preload = false,
+  eager = false,
 }: {
   variety: VarietyListItem;
   href: string;
   locale: Locale;
   t: Translator["t"];
-  preload?: boolean;
+  eager?: boolean;
 }) {
   const bunch = formatRange(variety.bunch_weight_min, variety.bunch_weight_max, locale);
   const berry = formatRange(variety.berry_weight_min, variety.berry_weight_max, locale);
@@ -82,7 +82,7 @@ export function VarietyCard({
           photo={variety.main_photo}
           className="size-full transition-transform duration-500 group-hover:scale-105"
           sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          preload={preload}
+          eager={eager}
         />
         {variety.is_featured && (
           <Badge className="absolute top-3 left-3 shadow">

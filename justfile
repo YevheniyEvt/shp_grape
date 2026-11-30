@@ -59,6 +59,10 @@ seed:
 seed-reset:
     {{manage}} seed_demo --reset
 
+# Generate missing imagekit renditions (after adding an ImageSpecField; run on deploy)
+images:
+    {{manage}} generateimages
+
 # Django shell
 shell:
     {{manage}} shell
@@ -79,6 +83,10 @@ cov:
 test-front:
     cd frontend; npm run test
 
+# End-to-end tests (Playwright) on a production build; needs `just up` and `just seed`
+e2e *args:
+    cd frontend; npx playwright test {{args}}
+
 # Lint and type-check backend and frontend
 lint:
     uv run ruff check .
@@ -98,6 +106,10 @@ messages:
     {{manage}} makemessages --all --ignore=.venv --ignore=frontend --ignore=node_modules --no-location
     {{manage}} makemessages_frontend
 
+# Report untranslated catalog entries and database content without English
+translations:
+    {{manage}} translation_report
+
 # Compile .po files into .mo files
 compilemessages:
     {{manage}} compilemessages --ignore=.venv --ignore=frontend
@@ -110,6 +122,7 @@ gen-api:
 check:
     just lint
     {{manage}} makemessages_frontend --check
+    {{manage}} translation_report --check --no-db
     just compilemessages
     just test
     just test-front

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import { PreorderForm } from "@/components/forms/preorder-form";
+import { pageAlternates } from "@/config/seo";
 import { getTranslator } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getTranslator();
+  const { t, locale } = await getTranslator();
   return {
+    alternates: pageAlternates("/preorder", locale),
     title: t("Pre-order"),
     description: t("Order cuttings and saplings of varieties that are not available yet."),
   };

@@ -25,16 +25,18 @@ export function MobileMenu({
   languages,
   phones,
   email,
+  defaultOpen = false,
 }: {
   nav: NavItem[];
   languages: SiteLanguage[];
   phones: string[];
   email?: string;
+  defaultOpen?: boolean;
 }) {
   const { t, href } = useT();
 
   return (
-    <Sheet>
+    <Sheet defaultOpen={defaultOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("Open menu")}>
           <MenuIcon aria-hidden="true" />

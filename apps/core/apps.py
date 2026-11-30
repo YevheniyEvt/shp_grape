@@ -6,3 +6,7 @@ class CoreConfig(AppConfig):
     name = "apps.core"
     label = "core"
     verbose_name = _("Core")
+
+    def ready(self) -> None:
+        # Signal handlers that delete imagekit renditions together with their images.
+        from apps.core import images  # noqa: F401

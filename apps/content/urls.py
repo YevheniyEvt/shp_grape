@@ -16,4 +16,5 @@ urlpatterns = [
     path("gallery/albums/", views.AlbumListView.as_view(), name="album-list"),
     path("gallery/albums/<slug:slug>/", views.AlbumDetailView.as_view(), name="album-detail"),
     path("gallery/photos/", views.PhotoFeedView.as_view(), name="photo-feed"),
+    path("sitemap/", views.SitemapView.as_view(), name="sitemap"),
 ]

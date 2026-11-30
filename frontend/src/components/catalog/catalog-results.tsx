@@ -89,6 +89,8 @@ export async function CatalogResults({ searchParams }: { searchParams: Promise<R
         </aside>
 
         <div className="grid min-w-0 flex-1 gap-8">
+          {/* Keeps the heading order h1 > h2 > h3 (card titles) for screen readers. */}
+          <h2 className="sr-only">{t("Search results")}</h2>
           {page.results.length ? (
             <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {page.results.map((variety, index) => (
@@ -98,7 +100,7 @@ export async function CatalogResults({ searchParams }: { searchParams: Promise<R
                     href={href(`/catalog/${variety.slug}`)}
                     locale={locale}
                     t={t}
-                    preload={index < 2}
+                    eager={index < 2}
                   />
                 </li>
               ))}
