@@ -10,14 +10,15 @@ export function formatNumber(value: number, locale: Locale): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
 }
 
-/** Price in hryvnias without kopecks: `30 ₴` / `UAH 30`. */
+/**
+ * Price in hryvnias without kopecks: `30 ₴` / `UAH 30`.
+ *
+ * The currency is added by hand: `Intl` currency names come from ICU data, which differs
+ * between Node and browsers ("₴" vs "грн") and would break hydration.
+ */
 export function formatPrice(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "UAH",
-    currencyDisplay: locale === "uk" ? "symbol" : "code",
-    maximumFractionDigits: 0,
-  }).format(value);
+  const amount = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
+  return locale === "uk" ? `${amount} ₴` : `UAH ${amount}`;
 }
 
 /** `0,5–0,8`, `0,5` (equal or one bound), or null when both bounds are empty. */

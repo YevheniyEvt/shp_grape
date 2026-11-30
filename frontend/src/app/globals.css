@@ -160,6 +160,13 @@
     background-position: center;
     background-size: cover;
   }
+  /* On phones the washed photo is hardly visible behind the content, and its download
+     competes with the LCP image on slow networks: load it from tablet width only. */
+  @media (width < 48rem) {
+    .site-background[data-variant="photo"] {
+      background-image: none;
+    }
+  }
   /* Wash the photo with the theme background so text on top stays readable. */
   .site-background[data-variant="photo"]::after {
     content: "";

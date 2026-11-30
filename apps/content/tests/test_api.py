@@ -228,6 +228,8 @@ def test_home_aggregate(api_client):
 
     assert data["welcome"] == "<p>Вітаємо</p>"
     assert data["hero_image"].endswith(".webp")
+    assert data["hero_image_mobile"].endswith(".webp")
+    assert data["hero_image_mobile"] != data["hero_image"]
     assert data["latest_news"]["slug"] == latest.slug
     assert [item["slug"] for item in data["latest_articles"]] == [a.slug for a in articles[:3]]
     slugs = [item["slug"] for item in data["featured_varieties"]]
@@ -241,7 +243,38 @@ def test_home_without_content(api_client):
     assert data == {
         "welcome": "",
         "hero_image": None,
+        "hero_image_mobile": None,
         "latest_news": None,
         "featured_varieties": [],
         "latest_articles": [],
     }
+
+
+# --- sitemap -------------------------------------------------------------------------------
+
+
+def test_sitemap_lists_public_detail_pages(api_client, django_assert_max_num_queries):
+    VarietyFactory(slug="rubin")
+    VarietyFactory(slug="hidden", is_published=False)
+    NewsFactory(slug="news-1")
+    NewsFactory(slug="future", published_at=TOMORROW)
+    ArticleFactory(slug="article-1")
+    GalleryAlbumFactory(slug="album-1")
+    GalleryAlbumFactory(slug="draft", is_published=False)
+
+    with django_assert_max_num_queries(4):
+        data = api_client.get(url("sitemap")).json()
+
+    assert {section: [item["slug"] for item in items] for section, items in data.items()} == {
+        "varieties": ["rubin"],
+        "news": ["news-1"],
+        "articles": ["article-1"],
+        "albums": ["album-1"],
+    }
+    assert data["varieties"][0]["updated_at"].startswith(str(TODAY.year))
+
+
+def test_album_slug_never_clashes_with_the_all_photos_page():
+    """`/gallery/all` is a page of its own, so an album cannot take the slug `all`."""
+    album = GalleryAlbumFactory(title_uk="Алл")
+    assert album.slug == "all-2"

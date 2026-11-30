@@ -3,12 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { isInStock, StockBadge, VarietyCard } from "@/components/catalog/variety-card";
+import { JsonLd } from "@/components/common/json-ld";
 import { RichText } from "@/components/common/rich-text";
 import { YouTubeVideos } from "@/components/media/youtube-videos";
 import { Badge } from "@/components/ui/badge";
+import { siteUrl } from "@/config/seo";
+import { breadcrumbs, varietyProduct } from "@/config/structured-data";
 import { localizePath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
 import { getVariety } from "@/lib/api/catalog";
+import { plainText } from "@/lib/format";
 
 import { buildCharacteristics, CharacteristicsTable } from "./characteristics";
 import { PriceBlock } from "./price-block";
@@ -25,10 +29,25 @@ export async function VarietyDetails({ params }: { params: Promise<{ slug: strin
 
   const href = (path: string) => localizePath(path, locale);
   const characteristics = buildCharacteristics(variety, t, locale);
+  const absolute = (path: string) => siteUrl() + href(path);
+  const url = absolute(`/catalog/${slug}`);
 
   return (
     <article className="grid gap-10">
       <ViewCounter slug={variety.slug ?? slug} />
+      <JsonLd
+        data={[
+          varietyProduct(variety, url, plainText(variety.description, 300), {
+            cutting: t("Cutting"),
+            sapling: t("Sapling"),
+          }),
+          breadcrumbs([
+            [t("Home"), absolute("/")],
+            [t("Catalog"), absolute("/catalog")],
+            [variety.name ?? slug, url],
+          ]),
+        ]}
+      />
 
       <nav aria-label={t("Breadcrumbs")} className="print:hidden">
         <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">

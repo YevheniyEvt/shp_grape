@@ -184,7 +184,7 @@ msgstr "Кошик"
 msgid "Catalog"
 msgstr "Каталог"
 
-#: frontend/src/components/layout/language-switcher.tsx
+#: frontend/src/components/layout/deferred-menus.tsx frontend/src/components/layout/language-switcher.tsx
 msgid "Change language"
 msgstr "Змінити мову"
 
@@ -212,7 +212,7 @@ msgstr "Очистити пошук"
 msgid "Clear the cart"
 msgstr "Очистити кошик"
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Close"
 msgstr "Закрити"
 
@@ -224,7 +224,7 @@ msgstr "Коментар"
 msgid "Contacts"
 msgstr "Контакти"
 
-#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx
+#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx frontend/src/components/variety/variety-details.tsx
 msgid "Cutting"
 msgstr "Живець"
 
@@ -268,7 +268,11 @@ msgstr "Введіть коректну адресу email."
 msgid "Enter the full phone number."
 msgstr "Введіть повний номер телефону."
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/app/[lang]/error.tsx
+msgid "Error code: %(code)s"
+msgstr "Код помилки: %(code)s"
+
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Exit full screen"
 msgstr "Вийти з повноекранного режиму"
 
@@ -300,7 +304,7 @@ msgstr "Морозостійкість, °C"
 msgid "Full name"
 msgstr "Прізвище, ім'я, по батькові"
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Full screen"
 msgstr "На весь екран"
 
@@ -312,7 +316,7 @@ msgstr "Галерея"
 msgid "Go to cart"
 msgstr "Перейти до кошика"
 
-#: frontend/src/app/[lang]/not-found.tsx
+#: frontend/src/app/[lang]/error.tsx frontend/src/app/[lang]/not-found.tsx
 msgid "Go to home page"
 msgstr "На головну"
 
@@ -428,7 +432,7 @@ msgstr "Новини"
 msgid "News of our vineyard."
 msgstr "Новини нашого виноградника."
 
-#: frontend/src/components/common/pagination.tsx frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/common/pagination.tsx frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Next"
 msgstr "Далі"
 
@@ -448,7 +452,7 @@ msgstr "Тут поки нічого не опубліковано."
 msgid "Nova Poshta office"
 msgstr "Відділення Нової пошти"
 
-#: frontend/src/components/layout/mobile-menu.tsx
+#: frontend/src/components/layout/deferred-menus.tsx frontend/src/components/layout/mobile-menu.tsx
 msgid "Open menu"
 msgstr "Відкрити меню"
 
@@ -520,7 +524,7 @@ msgstr "Виправте, будь ласка, позначені поля."
 msgid "Pre-order"
 msgstr "Передзамовлення"
 
-#: frontend/src/components/common/pagination.tsx frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/common/pagination.tsx frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Previous"
 msgstr "Назад"
 
@@ -580,7 +584,7 @@ msgstr "Скинути фільтри"
 msgid "Ripening period"
 msgstr "Термін дозрівання"
 
-#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx
+#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx frontend/src/components/variety/variety-details.tsx
 msgid "Sapling"
 msgstr "Саджанець"
 
@@ -591,6 +595,10 @@ msgstr "саджанець"
 #: frontend/src/components/catalog/catalog-search.tsx
 msgid "Search by name"
 msgstr "Пошук за назвою"
+
+#: frontend/src/components/catalog/catalog-results.tsx
+msgid "Search results"
+msgstr "Результати пошуку"
 
 #: frontend/src/components/content/contact-form.tsx
 msgid "Send"
@@ -623,6 +631,10 @@ msgstr "Карта сайту"
 #: frontend/src/components/cart/cart-view.tsx
 msgid "Some items are out of stock now. Remove them to place the order."
 msgstr "Деяких позицій зараз немає в наявності. Видаліть їх, щоб оформити замовлення."
+
+#: frontend/src/app/[lang]/error.tsx
+msgid "Something went wrong"
+msgstr "Щось пішло не так"
 
 #: frontend/src/components/forms/form-parts.tsx
 msgid "Something went wrong on our side. Please try again later or call us."
@@ -696,6 +708,10 @@ msgstr "Забагато запитів. Спробуйте через годи�
 msgid "Total"
 msgstr "Разом"
 
+#: frontend/src/app/[lang]/error.tsx
+msgid "Try again"
+msgstr "Спробувати ще раз"
+
 #: frontend/src/components/catalog/catalog-results.tsx
 msgid "Try changing the search or the filters."
 msgstr "Спробуйте змінити пошук або фільтри."
@@ -731,6 +747,10 @@ msgstr "Відео"
 #: frontend/src/config/site.ts
 msgid "Vineyard"
 msgstr "Виноградник"
+
+#: frontend/src/app/[lang]/error.tsx
+msgid "We already know about the problem. Please try again in a minute."
+msgstr "Ми вже знаємо про проблему. Спробуйте ще раз за хвилину."
 
 #: frontend/src/app/[lang]/page.tsx
 msgid "We pack cuttings and saplings carefully and ship them in the planting season."
@@ -788,11 +808,11 @@ msgstr "Ваше замовлення"
 msgid "Your order number is"
 msgstr "Номер вашого замовлення:"
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Zoom in"
 msgstr "Збільшити"
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Zoom out"
 msgstr "Зменшити"
 

@@ -1,6 +1,6 @@
 """Admin of the catalog: varieties with sortable photo and video inlines, reference lists."""
 
-from adminsortable2.admin import SortableAdminBase, SortableAdminMixin, SortableTabularInline
+from adminsortable2.admin import SortableAdminBase, SortableTabularInline
 from django import forms
 from django.contrib import admin
 from django.db.models import QuerySet
@@ -12,7 +12,7 @@ from modeltranslation.admin import TabbedTranslationAdmin, TranslationTabularInl
 from apps.catalog import services
 from apps.catalog.models import Variety, VarietyPhoto, VarietyVideo
 from apps.catalog.selectors import DICTIONARY_MODELS, card_photos_prefetch
-from apps.core.admin import AutoSlugAdminMixin
+from apps.core.admin import AutoSlugAdminMixin, SortableAdminMixin
 
 
 def photo_preview(photo: VarietyPhoto | None, size: int = 80) -> str:

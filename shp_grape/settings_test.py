@@ -18,3 +18,9 @@ MAILERS = {
 CACHES = {
     "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
 }
+
+# Monitoring is off in tests; tests that need it override these settings.
+SENTRY_DSN = ""
+SENTRY_WEBHOOK_SECRET = ""
+OPS_TELEGRAM_BOT_TOKEN = ""
+OPS_TELEGRAM_CHAT_ID = ""

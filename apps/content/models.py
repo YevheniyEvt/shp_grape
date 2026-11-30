@@ -56,6 +56,9 @@ class SiteSettings(TimeStampedModel, SingletonModel):
         help_text=_("A wide photo for the top of the home page."),
     )
     hero = webp_spec("hero_image", 1920, quality=80)
+    # Phones get a narrower, lighter file: the hero is the LCP image of the home page and is
+    # mostly covered by the text wash.
+    hero_mobile = webp_spec("hero_image", 720, quality=65)
 
     # Contacts
     owner_name = models.CharField(_("owner"), max_length=200, blank=True)
@@ -273,6 +276,8 @@ class GalleryAlbum(AutoSlugMixin, TimeStampedModel):
     """A photo album; its first photo is the cover."""
 
     slug_source_field = "title"
+    # `/gallery/all` is the page with every photo.
+    reserved_slugs = ("all",)
 
     title = models.CharField(_("title"), max_length=200)
     description = models.TextField(_("description"), blank=True)

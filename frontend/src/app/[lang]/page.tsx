@@ -5,17 +5,26 @@ import {
   PhoneCallIcon,
   SearchIcon,
 } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
 import { VarietyCard } from "@/components/catalog/variety-card";
+import { JsonLd } from "@/components/common/json-ld";
 import { RichText } from "@/components/common/rich-text";
 import { PublicationCard } from "@/components/content/publication-card";
 import { Button } from "@/components/ui/button";
+import { pageAlternates, siteUrl } from "@/config/seo";
 import { siteName } from "@/config/site";
+import { localBusiness } from "@/config/structured-data";
 import { localizePath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
 import { getHome, getSiteSettings } from "@/lib/api/content";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getTranslator();
+  return { alternates: pageAlternates("/", locale) };
+}
 
 function SectionHeader({
   title,
@@ -66,19 +75,27 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={localBusiness(settings, name, siteUrl() + href("/"))} />
       {/* Hero: the photo from the admin, or the theme gradient. */}
       <section className="relative isolate overflow-hidden">
         {home.hero_image ? (
           <>
-            <Image
-              src={home.hero_image}
-              alt=""
-              fill
-              preload
-              unoptimized
-              sizes="100vw"
-              className="-z-20 object-cover"
-            />
+            {/* Art direction: phones get the narrow rendition, the hero is the LCP image. */}
+            <picture>
+              {home.hero_image_mobile && (
+                <source media="(max-width: 767px)" srcSet={home.hero_image_mobile} />
+              )}
+              <Image
+                src={home.hero_image}
+                alt=""
+                fill
+                loading="eager"
+                fetchPriority="high"
+                unoptimized
+                sizes="100vw"
+                className="-z-20 object-cover"
+              />
+            </picture>
             <div className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/85 to-background/30" />
           </>
         ) : (

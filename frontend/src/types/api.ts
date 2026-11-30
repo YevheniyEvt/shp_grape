@@ -327,6 +327,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/content/sitemap/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Slugs and last-change dates of all public detail pages, for the sitemap and 404 checks. */
+        get: operations["content_sitemap_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health/": {
         parameters: {
             query?: never;
@@ -620,6 +637,8 @@ export interface components {
             welcome: string;
             /** Format: uri */
             hero_image: string | null;
+            /** Format: uri */
+            hero_image_mobile: string | null;
             latest_news: components["schemas"]["NewsList"] | null;
             featured_varieties: components["schemas"]["VarietyList"][];
             latest_articles: components["schemas"]["ArticleList"][];
@@ -850,6 +869,32 @@ export interface components {
             show_background?: boolean;
             /** @description WebP rendition of the uploaded background, or null for the built-in one. */
             readonly background_image: string | null;
+        };
+        SitemapAlbumsEntry: {
+            slug: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        SitemapArticlesEntry: {
+            slug: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        SitemapEntries: {
+            varieties: components["schemas"]["SitemapVarietiesEntry"][];
+            news: components["schemas"]["SitemapNewsEntry"][];
+            articles: components["schemas"]["SitemapArticlesEntry"][];
+            albums: components["schemas"]["SitemapAlbumsEntry"][];
+        };
+        SitemapNewsEntry: {
+            slug: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        SitemapVarietiesEntry: {
+            slug: string;
+            /** Format: date-time */
+            updated_at: string;
         };
         SocialLinks: {
             facebook: string;
@@ -1492,6 +1537,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteSettings"];
+                };
+            };
+        };
+    };
+    content_sitemap_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapEntries"];
                 };
             };
         };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { RichText } from "@/components/common/rich-text";
+import { pageAlternates } from "@/config/seo";
 import { getTranslator } from "@/i18n/server";
 import { getContentPage } from "@/lib/api/content";
 import { plainText } from "@/lib/format";
@@ -13,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getTranslator();
   const page = await getContentPage(locale, ABOUT_SLUG);
   return {
+    alternates: pageAlternates("/about", locale),
     title: page?.title || t("About us"),
     description: plainText(page?.body, 160) || undefined,
   };

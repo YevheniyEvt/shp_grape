@@ -136,6 +136,8 @@ class AutoSlugMixin(models.Model):
 
     slug_source_field = "name"
     slug_fallback = "item"
+    # Slugs taken by static pages of the same URL prefix (e.g. `/gallery/all`).
+    reserved_slugs: tuple[str, ...] = ()
 
     slug = models.SlugField(
         _("slug"),
@@ -169,4 +171,8 @@ class AutoSlugMixin(models.Model):
         others = type(self)._default_manager.all()
         if self.pk:
             others = others.exclude(pk=self.pk)
-        return unique_slug(base, lambda value: others.filter(slug=value).exists(), max_length)
+        return unique_slug(
+            base,
+            lambda value: value in self.reserved_slugs or others.filter(slug=value).exists(),
+            max_length,
+        )

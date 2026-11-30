@@ -1,12 +1,17 @@
 import { ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
 
+import { pageAlternates } from "@/config/seo";
 import { getTranslator } from "@/i18n/server";
 import { getUsefulLinks } from "@/lib/api/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getTranslator();
-  return { title: t("Useful links"), description: t("Useful materials about growing grapes.") };
+  const { t, locale } = await getTranslator();
+  return {
+    title: t("Useful links"),
+    description: t("Useful materials about growing grapes."),
+    alternates: pageAlternates("/links", locale),
+  };
 }
 
 export default async function LinksPage() {

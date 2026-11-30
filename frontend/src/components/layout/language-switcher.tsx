@@ -14,7 +14,13 @@ import { isLocale, switchLocaleHref } from "@/i18n/config";
 import type { SiteLanguage } from "@/i18n/server";
 
 /** Globe icon with a dropdown of site languages; keeps the visitor on the same page. */
-export function LanguageSwitcher({ languages }: { languages: SiteLanguage[] }) {
+export function LanguageSwitcher({
+  languages,
+  defaultOpen = false,
+}: {
+  languages: SiteLanguage[];
+  defaultOpen?: boolean;
+}) {
   const { t, locale } = useT();
 
   function switchTo(code: string) {
@@ -25,7 +31,7 @@ export function LanguageSwitcher({ languages }: { languages: SiteLanguage[] }) {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu defaultOpen={defaultOpen}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" aria-label={t("Change language")} className="gap-1.5">
           <GlobeIcon aria-hidden="true" />

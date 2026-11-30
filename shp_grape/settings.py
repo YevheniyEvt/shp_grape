@@ -10,6 +10,7 @@ from pathlib import Path
 import environ
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.monitoring import init_sentry
 from apps.core.version import get_project_version
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -194,3 +195,50 @@ SPECTACULAR_SETTINGS = {
 # CORS
 
 CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
+
+
+# Monitoring (see apps/core/monitoring.py). Everything is off while the variables are empty.
+
+SENTRY_DSN = env("SENTRY_DSN", default="")
+SENTRY_ENVIRONMENT = env("SENTRY_ENVIRONMENT", default="development")
+SENTRY_TRACES_SAMPLE_RATE = env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.1)
+# Shared secret of the Sentry webhook relay (`X-Webhook-Secret` header); empty disables it.
+SENTRY_WEBHOOK_SECRET = env("SENTRY_WEBHOOK_SECRET", default="")
+# Service bot and chat for error alerts (not the customer bot of stage 11).
+OPS_TELEGRAM_BOT_TOKEN = env("OPS_TELEGRAM_BOT_TOKEN", default="")
+OPS_TELEGRAM_CHAT_ID = env("OPS_TELEGRAM_CHAT_ID", default="")
+
+init_sentry(SENTRY_DSN, SENTRY_ENVIRONMENT, SENTRY_TRACES_SAMPLE_RATE)
+
+
+# Logging: readable text in development, one JSON object per line in production
+# (`LOG_FORMAT=json`). ERROR records also go to the service Telegram chat.
+
+LOG_FORMAT = env("LOG_FORMAT", default="text")
+LOG_LEVEL = env("LOG_LEVEL", default="INFO")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "text": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"},
+        "json": {
+            "()": "pythonjsonlogger.json.JsonFormatter",
+            "fmt": "%(asctime)s %(levelname)s %(name)s %(message)s",
+            "rename_fields": {"asctime": "time", "levelname": "level", "name": "logger"},
+        },
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": LOG_FORMAT},
+        "telegram": {"class": "apps.core.monitoring.TelegramAlertHandler"},
+    },
+    "root": {"handlers": ["console", "telegram"], "level": LOG_LEVEL},
+    "loggers": {
+        "django": {"handlers": ["console", "telegram"], "level": LOG_LEVEL, "propagate": False},
+        # httpx logs request URLs at INFO, and Telegram Bot API URLs contain the bot token.
+        "httpx": {"level": "WARNING"},
+        "httpcore": {"level": "WARNING"},
+        # Bots probing with foreign Host headers are not worth an alert.
+        "django.security.DisallowedHost": {"handlers": ["console"], "propagate": False},
+    },
+}

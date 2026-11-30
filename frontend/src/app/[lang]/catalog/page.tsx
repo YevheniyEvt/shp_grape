@@ -3,13 +3,21 @@ import { Suspense } from "react";
 
 import { CatalogResults } from "@/components/catalog/catalog-results";
 import { CatalogSkeleton } from "@/components/catalog/catalog-skeleton";
+import { catalogIndexing, pageAlternates } from "@/config/seo";
 import { getTranslator } from "@/i18n/server";
+import { parseCatalogQuery } from "@/lib/catalog-query";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getTranslator();
+export async function generateMetadata({
+  searchParams,
+}: PageProps<"/[lang]/catalog">): Promise<Metadata> {
+  const { t, locale } = await getTranslator();
+  // Filter combinations are not indexed; their canonical URL is the plain catalog.
+  const { index, search } = catalogIndexing(parseCatalogQuery(await searchParams));
   return {
     title: t("Variety catalog"),
     description: t("Table grape varieties with photos, characteristics and prices."),
+    alternates: pageAlternates("/catalog", locale, search),
+    ...(!index && { robots: { index: false, follow: true } }),
   };
 }
 

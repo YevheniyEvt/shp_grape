@@ -4,14 +4,19 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { GalleryTabs } from "@/components/content/gallery-tabs";
+import { pageAlternates } from "@/config/seo";
 import { localizePath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
 import { getAlbums } from "@/lib/api/content";
 import { formatDate } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getTranslator();
-  return { title: t("Gallery"), description: t("Photos of our vineyard and grape varieties.") };
+  const { t, locale } = await getTranslator();
+  return {
+    title: t("Gallery"),
+    description: t("Photos of our vineyard and grape varieties."),
+    alternates: pageAlternates("/gallery", locale),
+  };
 }
 
 export default async function GalleryPage() {

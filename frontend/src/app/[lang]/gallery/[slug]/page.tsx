@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { PhotoAlbum } from "@/components/media/photo-album";
 import { Skeleton } from "@/components/ui/skeleton";
+import { pageAlternates } from "@/config/seo";
 import { localizePath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
 import { getAlbum } from "@/lib/api/content";
@@ -20,6 +21,7 @@ export async function generateMetadata({
   return {
     title: album.title,
     description: album.description || undefined,
+    alternates: pageAlternates(`/gallery/${slug}`, locale),
     ...(album.cover && { openGraph: { images: [{ url: album.cover.large }] } }),
   };
 }

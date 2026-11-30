@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 
 import { GalleryTabs } from "@/components/content/gallery-tabs";
 import { PhotoFeed } from "@/components/content/photo-feed";
+import { pageAlternates } from "@/config/seo";
 import { localizePath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
 import { getPhotoFeed } from "@/lib/api/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getTranslator();
-  return { title: t("All photos"), description: t("Photos of our vineyard and grape varieties.") };
+  const { t, locale } = await getTranslator();
+  return {
+    title: t("All photos"),
+    description: t("Photos of our vineyard and grape varieties."),
+    alternates: pageAlternates("/gallery/all", locale),
+  };
 }
 
 export default async function AllPhotosPage() {

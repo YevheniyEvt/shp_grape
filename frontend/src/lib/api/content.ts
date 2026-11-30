@@ -6,6 +6,7 @@
 import { cacheLife } from "next/cache";
 
 import type { Locale } from "@/i18n/config";
+import type { SitemapEntries } from "@/lib/known-slugs";
 import type { components } from "@/types/api";
 
 import { ApiError, apiFetch } from "./client";
@@ -144,4 +145,15 @@ export async function getPhotoFeed(locale: Locale): Promise<FeedPage> {
   "use cache";
   cacheLife("minutes");
   return apiFetch<FeedPage>("/api/content/gallery/photos/?page=1", { locale });
+}
+
+/** Slugs and dates of all public detail pages; null when the API is unavailable. */
+export async function getSitemapEntries(): Promise<SitemapEntries | null> {
+  "use cache";
+  cacheLife("hours");
+  try {
+    return await apiFetch<SitemapEntries>("/api/content/sitemap/");
+  } catch {
+    return null;
+  }
 }

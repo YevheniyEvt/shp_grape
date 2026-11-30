@@ -176,7 +176,7 @@ msgstr ""
 msgid "Catalog"
 msgstr ""
 
-#: frontend/src/components/layout/language-switcher.tsx
+#: frontend/src/components/layout/deferred-menus.tsx frontend/src/components/layout/language-switcher.tsx
 msgid "Change language"
 msgstr ""
 
@@ -204,7 +204,7 @@ msgstr ""
 msgid "Clear the cart"
 msgstr ""
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Close"
 msgstr ""
 
@@ -216,7 +216,7 @@ msgstr ""
 msgid "Contacts"
 msgstr ""
 
-#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx
+#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx frontend/src/components/variety/variety-details.tsx
 msgid "Cutting"
 msgstr ""
 
@@ -260,7 +260,11 @@ msgstr ""
 msgid "Enter the full phone number."
 msgstr ""
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/app/[lang]/error.tsx
+msgid "Error code: %(code)s"
+msgstr ""
+
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Exit full screen"
 msgstr ""
 
@@ -292,7 +296,7 @@ msgstr ""
 msgid "Full name"
 msgstr ""
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Full screen"
 msgstr ""
 
@@ -304,7 +308,7 @@ msgstr ""
 msgid "Go to cart"
 msgstr ""
 
-#: frontend/src/app/[lang]/not-found.tsx
+#: frontend/src/app/[lang]/error.tsx frontend/src/app/[lang]/not-found.tsx
 msgid "Go to home page"
 msgstr ""
 
@@ -420,7 +424,7 @@ msgstr ""
 msgid "News of our vineyard."
 msgstr ""
 
-#: frontend/src/components/common/pagination.tsx frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/common/pagination.tsx frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Next"
 msgstr ""
 
@@ -440,7 +444,7 @@ msgstr ""
 msgid "Nova Poshta office"
 msgstr ""
 
-#: frontend/src/components/layout/mobile-menu.tsx
+#: frontend/src/components/layout/deferred-menus.tsx frontend/src/components/layout/mobile-menu.tsx
 msgid "Open menu"
 msgstr ""
 
@@ -512,7 +516,7 @@ msgstr ""
 msgid "Pre-order"
 msgstr ""
 
-#: frontend/src/components/common/pagination.tsx frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/common/pagination.tsx frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Previous"
 msgstr ""
 
@@ -572,7 +576,7 @@ msgstr ""
 msgid "Ripening period"
 msgstr ""
 
-#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx
+#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx frontend/src/components/variety/variety-details.tsx
 msgid "Sapling"
 msgstr ""
 
@@ -582,6 +586,10 @@ msgstr ""
 
 #: frontend/src/components/catalog/catalog-search.tsx
 msgid "Search by name"
+msgstr ""
+
+#: frontend/src/components/catalog/catalog-results.tsx
+msgid "Search results"
 msgstr ""
 
 #: frontend/src/components/content/contact-form.tsx
@@ -614,6 +622,10 @@ msgstr ""
 
 #: frontend/src/components/cart/cart-view.tsx
 msgid "Some items are out of stock now. Remove them to place the order."
+msgstr ""
+
+#: frontend/src/app/[lang]/error.tsx
+msgid "Something went wrong"
 msgstr ""
 
 #: frontend/src/components/forms/form-parts.tsx
@@ -688,6 +700,10 @@ msgstr ""
 msgid "Total"
 msgstr ""
 
+#: frontend/src/app/[lang]/error.tsx
+msgid "Try again"
+msgstr ""
+
 #: frontend/src/components/catalog/catalog-results.tsx
 msgid "Try changing the search or the filters."
 msgstr ""
@@ -722,6 +738,10 @@ msgstr ""
 
 #: frontend/src/config/site.ts
 msgid "Vineyard"
+msgstr ""
+
+#: frontend/src/app/[lang]/error.tsx
+msgid "We already know about the problem. Please try again in a minute."
 msgstr ""
 
 #: frontend/src/app/[lang]/page.tsx
@@ -780,10 +800,10 @@ msgstr ""
 msgid "Your order number is"
 msgstr ""
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Zoom in"
 msgstr ""
 
-#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/variety-gallery.tsx
+#: frontend/src/components/media/photo-album.tsx frontend/src/components/variety/photo-lightbox.tsx
 msgid "Zoom out"
 msgstr ""

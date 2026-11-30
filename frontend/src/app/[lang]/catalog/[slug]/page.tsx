@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
-import { VarietyDetailsSkeleton } from "@/components/variety/variety-details-skeleton";
 import { VarietyDetails } from "@/components/variety/variety-details";
+import { pageAlternates } from "@/config/seo";
 import { getTranslator } from "@/i18n/server";
 import { getVariety } from "@/lib/api/catalog";
+import { getSitemapEntries } from "@/lib/api/content";
 import { plainText } from "@/lib/format";
+import { staticParams } from "@/lib/known-slugs";
+
+export async function generateStaticParams() {
+  return staticParams(await getSitemapEntries(), "varieties");
+}
 
 export async function generateMetadata({
   params,
@@ -23,6 +28,7 @@ export async function generateMetadata({
   return {
     title: variety.name,
     description,
+    alternates: pageAlternates(`/catalog/${slug}`, locale),
     openGraph: {
       title: variety.name,
       description,
@@ -43,10 +49,9 @@ export async function generateMetadata({
 export default function VarietyPage({ params }: PageProps<"/[lang]/catalog/[slug]">) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      {/* The slug is read inside the boundary, so the page shell can be served instantly. */}
-      <Suspense fallback={<VarietyDetailsSkeleton />}>
-        <VarietyDetails params={params} />
-      </Suspense>
+      {/* No <Suspense>: every slug is prerendered (generateStaticParams), so the content and
+          its LCP photo are in the static HTML instead of a streamed chunk. */}
+      <VarietyDetails params={params} />
     </div>
   );
 }

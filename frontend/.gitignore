@@ -40,3 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.local.example
+
+# Playwright
+/test-results/
+/playwright-report/
+/lighthouse-reports/

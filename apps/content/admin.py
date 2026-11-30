@@ -1,6 +1,6 @@
 """Admin of the content app."""
 
-from adminsortable2.admin import SortableAdminBase, SortableAdminMixin, SortableTabularInline
+from adminsortable2.admin import SortableAdminBase, SortableTabularInline
 from django import forms
 from django.contrib import admin
 from django.http import HttpRequest
@@ -22,7 +22,7 @@ from apps.content.models import (
     SiteSettings,
     UsefulLink,
 )
-from apps.core.admin import AutoSlugAdminMixin
+from apps.core.admin import AutoSlugAdminMixin, SortableAdminMixin
 
 ADMIN_CSS = {"all": ["core/admin.css"]}
 
