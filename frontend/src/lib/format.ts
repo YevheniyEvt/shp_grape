@@ -11,13 +11,18 @@ export function formatNumber(value: number, locale: Locale): string {
 }
 
 /**
- * Price in hryvnias without kopecks: `30 ₴` / `UAH 30`.
+ * Price in hryvnias: `30 ₴` / `UAH 30`, with kopecks only when there are some: `77,50 ₴`.
  *
  * The currency is added by hand: `Intl` currency names come from ICU data, which differs
  * between Node and browsers ("₴" vs "грн") and would break hydration.
  */
 export function formatPrice(value: number, locale: Locale): string {
-  const amount = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
+  // Kopecks are shown only when there are some: the order is charged to the kopeck.
+  const digits = Number.isInteger(value) ? 0 : 2;
+  const amount = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
   return locale === "uk" ? `${amount} ₴` : `UAH ${amount}`;
 }
 
