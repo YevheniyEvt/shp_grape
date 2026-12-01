@@ -2,11 +2,12 @@
 
 from collections.abc import Iterable
 
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 from django.db.models import Max, Model
 
-from apps.content.models import Article, ArticlePhoto, GalleryAlbum, GalleryPhoto
+from apps.content.models import Article, ArticlePhoto, GalleryAlbum, GalleryPhoto, SiteSettings
 
 
 def _append_photos(
@@ -37,3 +38,10 @@ def add_album_photos(album: GalleryAlbum, files: Iterable[UploadedFile]) -> list
 def add_article_photos(article: Article, files: Iterable[UploadedFile]) -> list[ArticlePhoto]:
     """Attach uploaded images to an article after its existing photos."""
     return _append_photos(article, ArticlePhoto, "article", files)
+
+
+def publish_price_list(content: bytes) -> SiteSettings:
+    """Replace the price list visitors download with a new PDF file."""
+    site = SiteSettings.get_solo()
+    site.price_list.save("price-list.pdf", ContentFile(content), save=True)
+    return site

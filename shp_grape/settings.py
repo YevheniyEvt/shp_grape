@@ -8,6 +8,7 @@ All environment-specific values are read from environment variables or the
 from pathlib import Path
 
 import environ
+from django.templatetags.static import static
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.monitoring import init_sentry
@@ -30,8 +31,13 @@ ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 # Application definition
 
 INSTALLED_APPS = [
-    # modeltranslation must precede django.contrib.admin
+    # modeltranslation and the admin theme must precede django.contrib.admin
     "modeltranslation",
+    "unfold",
+    "unfold.contrib.filters",
+    "unfold.contrib.forms",
+    "unfold.contrib.import_export",
+    "unfold.contrib.simple_history",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -45,7 +51,8 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "corsheaders",
     "imagekit",
-    "adminsortable2",
+    "import_export",
+    "simple_history",
     "django_prose_editor",
     "solo",
     # Local
@@ -68,6 +75,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Records the admin user in the change history.
+    "simple_history.middleware.HistoryRequestMiddleware",
 ]
 
 ROOT_URLCONF = "shp_grape.urls"
@@ -130,6 +139,48 @@ USE_TZ = True
 
 MODELTRANSLATION_DEFAULT_LANGUAGE = "uk"
 MODELTRANSLATION_FALLBACK_LANGUAGES = ("uk",)
+
+
+# Public address of the Next.js site: "View on site" links in the admin.
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000").rstrip("/")
+# On-demand revalidation of cached pages (see apps/core/revalidation.py): the internal address
+# of the Next.js server and a shared secret. Off while either is empty.
+REVALIDATE_URL = env("REVALIDATE_URL", default="")
+REVALIDATE_SECRET = env("REVALIDATE_SECRET", default="")
+
+
+# Admin theme (django-unfold, see apps/core/admin_site.py)
+
+UNFOLD = {
+    "SITE_TITLE": _("Vineyard"),
+    "SITE_HEADER": _("Vineyard"),
+    "SITE_SYMBOL": "nutrition",
+    "SITE_URL": FRONTEND_URL,
+    "SITE_VERSION": "apps.core.admin_site.site_version",
+    "DASHBOARD_CALLBACK": "apps.core.dashboard.dashboard_callback",
+    "STYLES": [lambda request: static("core/admin.css")],
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": "apps.core.admin_site.navigation",
+    },
+    # Grape purple, as on the site.
+    "COLORS": {
+        "primary": {
+            "50": "oklch(97.5% .012 310)",
+            "100": "oklch(94.5% .028 310)",
+            "200": "oklch(89% .058 310)",
+            "300": "oklch(81% .1 310)",
+            "400": "oklch(69% .15 310)",
+            "500": "oklch(57% .17 310)",
+            "600": "oklch(45% .16 310)",
+            "700": "oklch(39% .14 310)",
+            "800": "oklch(34% .12 310)",
+            "900": "oklch(29% .1 310)",
+            "950": "oklch(22% .08 310)",
+        },
+    },
+}
 
 
 # Static and media files
@@ -238,6 +289,8 @@ LOGGING = {
         # httpx logs request URLs at INFO, and Telegram Bot API URLs contain the bot token.
         "httpx": {"level": "WARNING"},
         "httpcore": {"level": "WARNING"},
+        # Dozens of INFO lines about glyphs per PDF.
+        "fontTools": {"level": "WARNING"},
         # Bots probing with foreign Host headers are not worth an alert.
         "django.security.DisallowedHost": {"handlers": ["console"], "propagate": False},
     },

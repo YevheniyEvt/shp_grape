@@ -4,15 +4,20 @@ import re
 
 from django.contrib import admin, messages
 from django.db.models import Count, QuerySet
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
+from import_export.admin import ExportMixin
+from unfold.admin import TabularInline
+from unfold.decorators import display
 
-from apps.orders import services
+from apps.core.admin import BaseAdmin, HistoryAdmin, LimitedFieldsMixin
+from apps.core.imports import TableExportMixin
+from apps.core.responses import download
+from apps.orders import documents, services
 from apps.orders.models import ContactMessage, Order, OrderItem, PreOrder
-
-ADMIN_CSS = {"all": ["core/admin.css"]}
+from apps.orders.resources import OrderItemResource, OrderResource
 
 
 class PhoneSearchMixin:
@@ -49,12 +54,14 @@ def status_actions(model: type[Order] | type[PreOrder]) -> list:
             )
 
         action.__name__ = f"mark_{value}"
-        return admin.action(description=format_lazy(_("Mark as «{status}»"), status=label))(action)
+        return admin.action(
+            description=format_lazy(_("Mark as «{status}»"), status=label), permissions=["change"]
+        )(action)
 
     return [make(value, label) for value, label in model.Status.choices]
 
 
-class OrderItemInline(admin.TabularInline):
+class OrderItemInline(TabularInline):
     """Items are a snapshot of the order and are not edited."""
 
     model = OrderItem
@@ -72,7 +79,17 @@ class OrderItemInline(admin.TabularInline):
 
 
 @admin.register(Order)
-class OrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
+class OrderAdmin(
+    LimitedFieldsMixin,
+    PhoneSearchMixin,
+    TableExportMixin,
+    ExportMixin,
+    HistoryAdmin,
+    BaseAdmin,
+):
+    details_permission = "edit_order_details"
+    basic_fields = ("status", "admin_note")
+    resource_classes = [OrderResource, OrderItemResource]
     list_display = [
         "number",
         "created_at",
@@ -80,7 +97,7 @@ class OrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
         "phone",
         "items_count",
         "total",
-        "status",
+        "status_label",
     ]
     list_display_links = ["number", "full_name"]
     list_filter = ["status", "created_at", "contact_method", "language"]
@@ -97,10 +114,7 @@ class OrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
         (_("Dates"), {"fields": ["created_at", "updated_at"]}),
     ]
     inlines = [OrderItemInline]
-    actions = status_actions(Order)
-
-    class Media:
-        css = ADMIN_CSS
+    actions = [*status_actions(Order), "print_invoices", "print_picking_list"]
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Order]:
         return super().get_queryset(request).annotate(items_total=Count("items"))
@@ -109,13 +123,38 @@ class OrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
         # Orders come from the website: the number, items and total are computed there.
         return False
 
+    @display(
+        description=_("status"),
+        ordering="status",
+        label={
+            Order.Status.NEW: "danger",
+            Order.Status.CONFIRMED: "warning",
+            Order.Status.SHIPPED: "info",
+            Order.Status.DONE: "success",
+        },
+    )
+    def status_label(self, order: Order) -> tuple[str, str]:
+        return order.status, order.get_status_display()
+
+    @admin.action(description=_("Print invoices (PDF)"), permissions=["view"])
+    def print_invoices(self, request: HttpRequest, queryset: QuerySet[Order]) -> HttpResponse:
+        orders = list(queryset.prefetch_related("items"))
+        return download(documents.invoices_pdf(orders), "invoices.pdf", "application/pdf")
+
+    @admin.action(description=_("Print the picking list (PDF)"), permissions=["view"])
+    def print_picking_list(self, request: HttpRequest, queryset: QuerySet[Order]) -> HttpResponse:
+        orders = list(queryset.prefetch_related("items__variety"))
+        return download(documents.picking_list_pdf(orders), "picking-list.pdf", "application/pdf")
+
     @admin.display(description=_("items"), ordering="items_total")
     def items_count(self, order: Order) -> int:
         return order.items_total
 
 
 @admin.register(PreOrder)
-class PreOrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
+class PreOrderAdmin(LimitedFieldsMixin, PhoneSearchMixin, BaseAdmin):
+    details_permission = "edit_preorder_details"
+    basic_fields = ("status", "admin_note")
     list_display = ["created_at", "full_name", "phone", "short_description", "status"]
     list_display_links = ["created_at", "full_name"]
     list_filter = ["status", "created_at", "language"]
@@ -145,7 +184,7 @@ class PreOrderAdmin(PhoneSearchMixin, admin.ModelAdmin):
 
 
 @admin.register(ContactMessage)
-class ContactMessageAdmin(admin.ModelAdmin):
+class ContactMessageAdmin(BaseAdmin):
     list_display = ["created_at", "name", "email", "subject", "is_processed"]
     list_display_links = ["created_at", "name"]
     list_editable = ["is_processed"]
@@ -159,7 +198,7 @@ class ContactMessageAdmin(admin.ModelAdmin):
     def has_add_permission(self, request: HttpRequest) -> bool:
         return False
 
-    @admin.action(description=_("Mark as processed"))
+    @admin.action(description=_("Mark as processed"), permissions=["change"])
     def mark_processed(self, request: HttpRequest, queryset: QuerySet[ContactMessage]) -> None:
         changed = queryset.filter(is_processed=False).update(is_processed=True)
         self.message_user(

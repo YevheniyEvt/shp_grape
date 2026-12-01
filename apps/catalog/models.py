@@ -165,6 +165,8 @@ class Variety(AutoSlugMixin, TimeStampedModel):
         verbose_name = _("variety")
         verbose_name_plural = _("varieties")
         ordering = ["name"]
+        # Without it a user with "change" edits only prices and availability (see the admin).
+        permissions = [("edit_variety_details", _("Can edit every field of a variety"))]
         indexes = [
             *(
                 GinIndex(

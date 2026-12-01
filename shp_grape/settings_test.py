@@ -19,6 +19,10 @@ CACHES = {
     "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
 }
 
+# Tests never call the frontend.
+REVALIDATE_URL = ""
+REVALIDATE_SECRET = ""
+
 # Monitoring is off in tests; tests that need it override these settings.
 SENTRY_DSN = ""
 SENTRY_WEBHOOK_SECRET = ""

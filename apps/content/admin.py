@@ -1,12 +1,11 @@
 """Admin of the content app."""
 
-from adminsortable2.admin import SortableAdminBase, SortableTabularInline
 from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.http import HttpRequest
-from django.utils.html import format_html
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from modeltranslation.admin import TabbedTranslationAdmin, TranslationTabularInline
 from solo.admin import SingletonModelAdmin
 
 from apps.catalog.admin import MultipleImageField
@@ -22,20 +21,15 @@ from apps.content.models import (
     SiteSettings,
     UsefulLink,
 )
-from apps.core.admin import AutoSlugAdminMixin, SortableAdminMixin
-
-ADMIN_CSS = {"all": ["core/admin.css"]}
-
-
-def image_preview(url: str | None, size: int = 80) -> str:
-    if not url:
-        return "—"
-    return format_html(
-        '<img src="{}" alt="" style="max-width:{}px;max-height:{}px;border-radius:4px">',
-        url,
-        size,
-        size,
-    )
+from apps.content.resources import ArticleResource, NewsResource
+from apps.core.admin import (
+    AutoSlugAdminMixin,
+    SortableAdminMixin,
+    SortableTranslatedInline,
+    TranslatedAdmin,
+    image_preview,
+)
+from apps.core.imports import TableImportMixin
 
 
 def upload_field() -> MultipleImageField:
@@ -47,7 +41,7 @@ def upload_field() -> MultipleImageField:
 
 
 @admin.register(SiteSettings)
-class SiteSettingsAdmin(SingletonModelAdmin, TabbedTranslationAdmin):
+class SiteSettingsAdmin(TranslatedAdmin, SingletonModelAdmin):
     fieldsets = [
         (_("Site"), {"fields": ["site_name", "tagline", "welcome", "hero_image", "hero_preview"]}),
         (
@@ -82,9 +76,6 @@ class SiteSettingsAdmin(SingletonModelAdmin, TabbedTranslationAdmin):
     ]
     readonly_fields = ["hero_preview", "background_preview"]
 
-    class Media:
-        css = ADMIN_CSS
-
     @admin.display(description=_("preview"))
     def hero_preview(self, obj: SiteSettings) -> str:
         return image_preview(obj.hero.url if obj.hero_image else None, 320)
@@ -94,7 +85,8 @@ class SiteSettingsAdmin(SingletonModelAdmin, TabbedTranslationAdmin):
         return image_preview(obj.background.url if obj.background_image else None, 480)
 
 
-class PublicationAdmin(AutoSlugAdminMixin, TabbedTranslationAdmin):
+class PublicationAdmin(AutoSlugAdminMixin, TableImportMixin, TranslatedAdmin):
+    site_path = ""
     list_display = ["cover_thumbnail", "title", "published_at", "is_published"]
     list_display_links = ["cover_thumbnail", "title"]
     list_editable = ["is_published"]
@@ -103,8 +95,9 @@ class PublicationAdmin(AutoSlugAdminMixin, TabbedTranslationAdmin):
     date_hierarchy = "published_at"
     readonly_fields = ["created_at", "updated_at"]
 
-    class Media:
-        css = ADMIN_CSS
+    def view_on_site(self, obj: News | Article) -> str | None:
+        visible = obj.is_published and obj.published_at <= timezone.localdate()
+        return f"{settings.FRONTEND_URL}/{self.site_path}/{obj.slug}" if visible else None
 
     @admin.display(description=_("cover"))
     def cover_thumbnail(self, obj: News | Article) -> str:
@@ -113,6 +106,8 @@ class PublicationAdmin(AutoSlugAdminMixin, TabbedTranslationAdmin):
 
 @admin.register(News)
 class NewsAdmin(PublicationAdmin):
+    site_path = "news"
+    resource_classes = [NewsResource]
     fieldsets = [
         (None, {"fields": ["title", "slug", "published_at", "is_published", "cover"]}),
         (_("Text"), {"fields": ["body"]}),
@@ -128,25 +123,25 @@ class ArticleAdminForm(forms.ModelForm):
         exclude: list[str] = []
 
 
-class ArticlePhotoInline(SortableTabularInline, TranslationTabularInline):
+class ArticlePhotoInline(SortableTranslatedInline):
     model = ArticlePhoto
-    fields = ["preview", "image", "caption"]
+    fields = ["preview", "image", "caption", "order"]
     readonly_fields = ["preview"]
-    extra = 0
 
     @admin.display(description=_("preview"))
     def preview(self, photo: ArticlePhoto) -> str:
         return image_preview(photo.thumb.url if photo.pk and photo.image else None)
 
 
-class ArticleVideoInline(SortableTabularInline, TranslationTabularInline):
+class ArticleVideoInline(SortableTranslatedInline):
     model = ArticleVideo
-    fields = ["youtube_url", "title"]
-    extra = 0
+    fields = ["youtube_url", "title", "order"]
 
 
 @admin.register(Article)
-class ArticleAdmin(SortableAdminBase, PublicationAdmin):
+class ArticleAdmin(PublicationAdmin):
+    site_path = "articles"
+    resource_classes = [ArticleResource]
     form = ArticleAdminForm
     inlines = [ArticlePhotoInline, ArticleVideoInline]
     list_display = ["cover_thumbnail", "title", "author", "published_at", "is_published"]
@@ -165,19 +160,20 @@ class ArticleAdmin(SortableAdminBase, PublicationAdmin):
 
 
 @admin.register(UsefulLink)
-class UsefulLinkAdmin(SortableAdminMixin, TabbedTranslationAdmin):
+class UsefulLinkAdmin(SortableAdminMixin, TranslatedAdmin):
     list_display = ["title", "url"]
     search_fields = ["title_uk", "title_en", "url"]
 
 
 @admin.register(Page)
-class PageAdmin(AutoSlugAdminMixin, TabbedTranslationAdmin):
+class PageAdmin(AutoSlugAdminMixin, TranslatedAdmin):
     list_display = ["title", "slug", "updated_at"]
     search_fields = ["title_uk", "title_en", "slug"]
     fields = ["title", "slug", "body"]
 
-    class Media:
-        css = ADMIN_CSS
+    def view_on_site(self, obj: Page) -> str | None:
+        # The site has a route only for the About page.
+        return f"{settings.FRONTEND_URL}/about" if obj.slug == Page.ABOUT_SLUG else None
 
 
 class GalleryAlbumAdminForm(forms.ModelForm):
@@ -188,11 +184,10 @@ class GalleryAlbumAdminForm(forms.ModelForm):
         exclude: list[str] = []
 
 
-class GalleryPhotoInline(SortableTabularInline, TranslationTabularInline):
+class GalleryPhotoInline(SortableTranslatedInline):
     model = GalleryPhoto
-    fields = ["preview", "image", "caption"]
+    fields = ["preview", "image", "caption", "order"]
     readonly_fields = ["preview"]
-    extra = 0
 
     @admin.display(description=_("preview"))
     def preview(self, photo: GalleryPhoto) -> str:
@@ -200,9 +195,7 @@ class GalleryPhotoInline(SortableTabularInline, TranslationTabularInline):
 
 
 @admin.register(GalleryAlbum)
-class GalleryAlbumAdmin(
-    AutoSlugAdminMixin, SortableAdminMixin, SortableAdminBase, TabbedTranslationAdmin
-):
+class GalleryAlbumAdmin(AutoSlugAdminMixin, SortableAdminMixin, TranslatedAdmin):
     form = GalleryAlbumAdminForm
     inlines = [GalleryPhotoInline]
     list_display = ["title", "date", "photo_count", "is_published"]
@@ -212,6 +205,9 @@ class GalleryAlbumAdmin(
         (None, {"fields": ["title", "slug", "description", "date", "is_published"]}),
         (_("Photos"), {"fields": ["upload_photos"]}),
     ]
+
+    def view_on_site(self, obj: GalleryAlbum) -> str | None:
+        return f"{settings.FRONTEND_URL}/gallery/{obj.slug}" if obj.is_published else None
 
     @admin.display(description=_("photos"))
     def photo_count(self, album: GalleryAlbum) -> int:

@@ -55,6 +55,37 @@ describe("createSlugIndex", () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
+  it("looks again for an unknown slug, but not on every request", async () => {
+    let time = 0;
+    const load = vi
+      .fn()
+      .mockResolvedValueOnce(entries({ varieties: [] }))
+      .mockResolvedValueOnce(entries({ varieties: ["fresh"] }));
+    const index = createSlugIndex(load, 60_000, () => time, 5_000);
+
+    expect(await index.isKnown("varieties", "fresh")).toBe(false);
+    time = 4_999;
+    expect(await index.isKnown("varieties", "fresh")).toBe(false);
+    expect(load).toHaveBeenCalledTimes(1);
+
+    time = 5_000;
+    expect(await index.isKnown("varieties", "fresh")).toBe(true);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the old answer when looking again fails", async () => {
+    let time = 0;
+    const load = vi
+      .fn()
+      .mockResolvedValueOnce(entries({ varieties: ["rubin"] }))
+      .mockRejectedValueOnce(new Error("down"));
+    const index = createSlugIndex(load, 60_000, () => time, 5_000);
+
+    expect(await index.isKnown("varieties", "rubin")).toBe(true);
+    time = 10_000;
+    expect(await index.isKnown("varieties", "missing")).toBe(false);
+  });
+
   it("loads once for parallel requests", async () => {
     const load = vi.fn().mockResolvedValue(entries({ news: ["a"] }));
     const index = createSlugIndex(load);
@@ -80,8 +111,9 @@ describe("createSlugIndex", () => {
 });
 
 describe("staticParams", () => {
-  it("lists every slug of the section", () => {
+  it("lists every slug of the section after the placeholder", () => {
     expect(staticParams(entries({ varieties: ["rubin", "zoria"] }), "varieties")).toEqual([
+      { slug: PLACEHOLDER_SLUG },
       { slug: "rubin" },
       { slug: "zoria" },
     ]);

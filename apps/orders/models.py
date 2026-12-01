@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from simple_history.models import HistoricalRecords
 
 from apps.core.models import TimeStampedModel
 
@@ -84,9 +85,25 @@ class Order(CustomerContactsMixin, TimeStampedModel):
         _("admin note"), blank=True, help_text=_("Visible only in the admin.")
     )
 
+    # Personal data stays out of the history, so deleting an order deletes it everywhere.
+    history = HistoricalRecords(
+        excluded_fields=[
+            "full_name",
+            "phone",
+            "email",
+            "city",
+            "delivery_office",
+            "comment",
+            "admin_note",
+            "created_at",
+            "updated_at",
+        ]
+    )
+
     class Meta:
         verbose_name = _("order")
         verbose_name_plural = _("orders")
+        permissions = [("edit_order_details", _("Can edit every field of an order"))]
         ordering = ["-created_at"]
 
     def __str__(self) -> str:
@@ -159,6 +176,7 @@ class PreOrder(CustomerContactsMixin, TimeStampedModel):
     class Meta:
         verbose_name = _("pre-order")
         verbose_name_plural = _("pre-orders")
+        permissions = [("edit_preorder_details", _("Can edit every field of a pre-order"))]
         ordering = ["-created_at"]
 
     def __str__(self) -> str:

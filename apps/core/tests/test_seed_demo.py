@@ -16,6 +16,7 @@ def _fast_demo(monkeypatch, tmp_path):
     monkeypatch.setattr(demo, "PLACEHOLDER_SIZE", (120, 90))
     for name in ("USERNAME", "EMAIL", "PASSWORD"):
         monkeypatch.delenv(f"DJANGO_SUPERUSER_{name}", raising=False)
+    monkeypatch.delenv("DEMO_MANAGER_USERNAME", raising=False)
 
 
 def run(*args: str, photos_dir) -> str:
@@ -69,3 +70,18 @@ def test_ensure_superuser_keeps_existing_user(django_user_model):
     user = django_user_model.objects.get(username="admin")
     assert not user.is_superuser
     assert user.check_password("old")
+
+
+def test_command_creates_a_manager_only_with_a_password(monkeypatch, tmp_path):
+    monkeypatch.setenv("DEMO_MANAGER_USERNAME", "demo-manager")
+    monkeypatch.delenv("DEMO_MANAGER_PASSWORD", raising=False)
+    assert "Manager" not in run(photos_dir=tmp_path)
+
+    monkeypatch.setenv("DEMO_MANAGER_PASSWORD", "secret-password")
+    assert "Manager created: demo-manager" in run(photos_dir=tmp_path)
+    assert "Manager created" not in run(photos_dir=tmp_path)
+
+    user = get_user_model().objects.get(username="demo-manager")
+    assert user.is_staff
+    assert not user.is_superuser
+    assert user.groups.get().name == "Менеджер"

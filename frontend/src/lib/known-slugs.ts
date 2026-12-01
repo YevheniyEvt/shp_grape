@@ -45,7 +45,8 @@ export function detailRoute(path: string): { section: Section; slug: string } | 
 type Index = Record<Section, Set<string>>;
 
 /**
- * A memoised lookup of existing slugs.
+ * A memoised lookup of existing slugs. The list is kept for `ttlMs`; an unknown slug reloads it
+ * at most once in `recheckMs`, so new pages open soon after they are published.
  *
  * `isKnown` returns true/false, or null when the list could not be loaded (then the page
  * renders as usual and handles a missing object itself).
@@ -54,11 +55,14 @@ export function createSlugIndex(
   load: () => Promise<SitemapEntries>,
   ttlMs = 60_000,
   now: () => number = Date.now,
+  recheckMs = 5_000,
 ) {
   let cached: { index: Index; expires: number } | null = null;
   let pending: Promise<Index | null> | null = null;
+  let loadedAt = -Infinity;
 
   async function refresh(): Promise<Index | null> {
+    loadedAt = now();
     try {
       const entries = await load();
       const index = Object.fromEntries(
@@ -81,12 +85,22 @@ export function createSlugIndex(
         // A stale list is still better than nothing while the API is unavailable.
         index = (await pending) ?? cached?.index ?? null;
       }
-      return index ? index[section].has(slug) : null;
+      if (!index) return null;
+      if (index[section].has(slug)) return true;
+      // Perhaps the page was published a moment ago: look again, but not on every request.
+      if (loadedAt + recheckMs > now()) return false;
+      pending ??= refresh();
+      return ((await pending) ?? index)[section].has(slug);
     },
   };
 }
 
-/** Param used when the API is unreachable at build time: Cache Components reject an empty list. */
+/**
+ * The first param of every list. Next.js prerenders the fallback shell together with the first
+ * param and keeps its cached data in the shell, where `revalidateTag` does not reach: a real
+ * first page would show build-time data right after a change. It also keeps the list non-empty
+ * when the API is unreachable at build time (Cache Components reject an empty list).
+ */
 export const PLACEHOLDER_SLUG = "__placeholder__";
 
 /**
@@ -96,5 +110,5 @@ export const PLACEHOLDER_SLUG = "__placeholder__";
  */
 export function staticParams(entries: SitemapEntries | null, section: Section): { slug: string }[] {
   const slugs = entries?.[section].map(({ slug }) => ({ slug })) ?? [];
-  return slugs.length ? slugs : [{ slug: PLACEHOLDER_SLUG }];
+  return [{ slug: PLACEHOLDER_SLUG }, ...slugs];
 }

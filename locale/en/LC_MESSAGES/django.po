@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shp_grape\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 20:21+0200\n"
+"POT-Creation-Date: 2026-12-01 19:31+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,10 +23,31 @@ msgstr ""
 msgid "Add photos"
 msgstr ""
 
-msgid "Select several files at once; they are added after the existing photos."
+msgid ""
+"Select several files at once; they are added after the existing photos."
+msgstr ""
+
+msgid "ZIP archive"
+msgstr ""
+
+msgid ""
+"Files are named after the slug of the variety: rubin_1.jpg, rubin_2.jpg."
+msgstr ""
+
+msgid "Only check the archive"
+msgstr ""
+
+msgid ""
+"Shows what would be added. Untick and choose the file again to add photos."
 msgstr ""
 
 msgid "preview"
+msgstr ""
+
+msgid "Price list"
+msgstr ""
+
+msgid "Import tools"
 msgstr ""
 
 msgid "Characteristics"
@@ -46,6 +67,48 @@ msgstr ""
 
 msgid "photo"
 msgstr ""
+
+msgid "Download PDF"
+msgstr ""
+
+msgid "Download XLSX"
+msgstr ""
+
+msgid "Publish on the site"
+msgstr ""
+
+msgid "Publish the price list"
+msgstr ""
+
+msgid "The price list visitors download is replaced with a new PDF."
+msgstr ""
+
+msgid "Publish"
+msgstr ""
+
+msgid "The price list on the site is updated."
+msgstr ""
+
+msgid "Excel template"
+msgstr ""
+
+msgid "Photos from a ZIP archive"
+msgstr ""
+
+msgid "Nothing was added: fix the errors and try again."
+msgstr ""
+
+#, python-format
+msgid "%d photo can be added."
+msgid_plural "%d photos can be added."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%d photo added."
+msgid_plural "%d photos added."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Catalog"
 msgstr ""
@@ -210,6 +273,9 @@ msgstr ""
 msgid "variety"
 msgstr ""
 
+msgid "Can edit every field of a variety"
+msgstr ""
+
 msgid "The upper bound must not be less than the lower one."
 msgstr ""
 
@@ -250,6 +316,62 @@ msgid "video"
 msgstr ""
 
 msgid "videos"
+msgstr ""
+
+#, python-format
+msgid "The file is larger than %(size)d MB."
+msgstr ""
+
+msgid "There are no files in the archive."
+msgstr ""
+
+#, python-format
+msgid "The archive has more than %(count)d files."
+msgstr ""
+
+msgid "Name the file <slug>_1.jpg (jpg, png or webp)."
+msgstr ""
+
+#, python-format
+msgid "There is no variety “%(slug)s”."
+msgstr ""
+
+#, python-format
+msgid "The unpacked files are larger than %(size)d MB."
+msgstr ""
+
+msgid "The file cannot be unpacked."
+msgstr ""
+
+msgid "This is not a ZIP archive."
+msgstr ""
+
+msgid "Variety"
+msgstr ""
+
+msgid "Ripening"
+msgstr ""
+
+msgid "Berry colour"
+msgstr ""
+
+msgid "Cutting, UAH"
+msgstr ""
+
+msgid "Sapling, UAH"
+msgstr ""
+
+#, python-format
+msgid "Price list, %(date)s"
+msgstr ""
+
+msgid "Varieties: all fields"
+msgstr ""
+
+msgid "Varieties"
+msgstr ""
+
+msgid "Reference lists"
 msgstr ""
 
 msgid "Enter a link to a YouTube video."
@@ -410,7 +532,157 @@ msgstr ""
 msgid "albums"
 msgstr ""
 
+msgid "News"
+msgstr ""
+
+msgid "Articles"
+msgstr ""
+
+#, python-format
+msgid "Version %(version)s"
+msgstr ""
+
+msgid "Dashboard"
+msgstr ""
+
+msgid "Orders and requests"
+msgstr ""
+
+msgid "Orders"
+msgstr ""
+
+msgid "Pre-orders"
+msgstr ""
+
+msgid "Messages"
+msgstr ""
+
+msgid "Ripening periods"
+msgstr ""
+
+msgid "Berry colours"
+msgstr ""
+
+msgid "Pulp consistencies"
+msgstr ""
+
+msgid "Tastes"
+msgstr ""
+
+msgid "Growth vigour"
+msgstr ""
+
+msgid "Albums"
+msgstr ""
+
+msgid "Pages"
+msgstr ""
+
+msgid "Useful links"
+msgstr ""
+
+msgid "Access"
+msgstr ""
+
+msgid "Users"
+msgstr ""
+
+msgid "Groups"
+msgstr ""
+
 msgid "Core"
+msgstr ""
+
+#, python-format
+msgid "%(sum)s UAH"
+msgstr ""
+
+msgid "New orders"
+msgstr ""
+
+msgid "New pre-orders"
+msgstr ""
+
+msgid "New messages"
+msgstr ""
+
+msgid "Orders in 7 days"
+msgstr ""
+
+msgid "Orders in 30 days"
+msgstr ""
+
+#, python-format
+msgid "Orders: %(count)d"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Customer"
+msgstr ""
+
+msgid "Sum"
+msgstr ""
+
+msgid "Ordered, pcs"
+msgstr ""
+
+msgid "Views"
+msgstr ""
+
+#, python-format
+msgid "“%(value)s” is not a number."
+msgstr ""
+
+#, python-format
+msgid "“%(value)s” is not a whole number."
+msgstr ""
+
+#, python-format
+msgid "Write “так” or “ні” instead of “%(value)s”."
+msgstr ""
+
+#, python-format
+msgid "“%(value)s” is not a date; use 31.12.2026 or 2026-12-31."
+msgstr ""
+
+#, python-format
+msgid "Unknown value “%(value)s”. Allowed: %(allowed)s."
+msgstr ""
+
+#, python-format
+msgid "Repeated columns: %(names)s."
+msgstr ""
+
+#, python-format
+msgid "Unknown columns: %(names)s."
+msgstr ""
+
+msgid "The file must have the column “slug”."
+msgstr ""
+
+#, python-format
+msgid "The file may have at most %(count)d row."
+msgid_plural "The file may have at most %(count)d rows."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The slug is required."
+msgstr ""
+
+#, python-format
+msgid "There is no “%(slug)s”. Leave the slug empty to add a new object."
+msgstr ""
+
+#, python-format
+msgid "The slug “%(slug)s” is repeated in the file."
+msgstr ""
+
+msgid "Nothing was imported: the data changed after the preview. Try again."
 msgstr ""
 
 msgid "created at"
@@ -427,9 +699,210 @@ msgid ""
 "the object is renamed."
 msgstr ""
 
-#, python-format
-msgid "Version %(version)s"
+msgid "- Select an option -"
 msgstr ""
+
+msgid "Add row"
+msgstr ""
+
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr ""
+
+msgid "All applications"
+msgstr ""
+
+msgid "Apply Filters"
+msgstr ""
+
+msgid "Available shortcuts"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Changelist shortcuts"
+msgstr ""
+
+msgid "Changes"
+msgstr ""
+
+msgid ""
+"Choose a date from the list below to revert to a previous version of this "
+"object"
+msgstr ""
+
+msgid "Choose file to upload"
+msgstr ""
+
+msgid "Click to cancel"
+msgstr ""
+
+msgid "Click to download"
+msgstr ""
+
+msgid "Command tool shortcuts"
+msgstr ""
+
+msgid "Create new record"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Date from"
+msgstr ""
+
+msgid "Date to"
+msgstr ""
+
+msgid "False"
+msgstr ""
+
+msgid "Field"
+msgstr ""
+
+msgid "Forgotten your login credentials?"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Global shortcuts"
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
+msgid "Image preview"
+msgstr ""
+
+msgid "Invalid filter has been entered."
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Navigate"
+msgstr ""
+
+msgid "New value"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "No data"
+msgstr ""
+
+msgid "No results found"
+msgstr ""
+
+msgid "Nothing matched your search"
+msgstr ""
+
+msgid "Old value"
+msgstr ""
+
+msgid "Open command tool"
+msgstr ""
+
+msgid "Open selection"
+msgstr ""
+
+msgid "Open selection in new tab"
+msgstr ""
+
+msgid "Open shortcuts list"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Recent searches"
+msgstr ""
+
+msgid "Record picture"
+msgstr ""
+
+msgid "Reset filters"
+msgstr ""
+
+msgid "Return to site"
+msgstr ""
+
+msgid "Run"
+msgstr ""
+
+msgid "Search apps and models..."
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Select action to run"
+msgstr ""
+
+msgid "Select format"
+msgstr ""
+
+msgid "Select record"
+msgstr ""
+
+msgid "Select value"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "This exporter will export the following fields"
+msgstr ""
+
+msgid "This item will be deleted."
+msgstr ""
+
+msgid "This page yielded into no results."
+msgstr ""
+
+msgid "To"
+msgstr ""
+
+msgid "Toggle dark/light mode"
+msgstr ""
+
+msgid "Toggle filter"
+msgstr ""
+
+msgid "Toggle password visibility"
+msgstr ""
+
+msgid "Toggle sidebar"
+msgstr ""
+
+msgid "True"
+msgstr ""
+
+msgid "Type to search"
+msgstr ""
+
+msgid "Value"
+msgstr ""
+
+msgid "View traceback"
+msgstr ""
+
+msgid "Welcome"
+msgstr ""
+
+msgid "Welcome back to"
+msgstr ""
+
+msgid "You have been successfully logged out from the administration"
+msgstr ""
+
+msgid "entry"
+msgid_plural "entries"
+msgstr[0] ""
+msgstr[1] ""
 
 #, python-format
 msgid "%(count)d entry marked as «%(status)s»."
@@ -444,13 +917,19 @@ msgstr ""
 msgid "sum, UAH"
 msgstr ""
 
-msgid "Customer"
-msgstr ""
-
 msgid "Delivery"
 msgstr ""
 
 msgid "Dates"
+msgstr ""
+
+msgid "status"
+msgstr ""
+
+msgid "Print invoices (PDF)"
+msgstr ""
+
+msgid "Print the picking list (PDF)"
 msgstr ""
 
 msgid "items"
@@ -468,7 +947,39 @@ msgid_plural "%(count)d messages processed."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Orders"
+msgid "Phone"
+msgstr ""
+
+msgid "City"
+msgstr ""
+
+msgid "Nova Poshta office"
+msgstr ""
+
+msgid "Comment"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Qty"
+msgstr ""
+
+msgid "Price, UAH"
+msgstr ""
+
+msgid "Sum, UAH"
+msgstr ""
+
+#, python-format
+msgid "Total: %(sum)s UAH"
+msgstr ""
+
+msgid "Picking list"
+msgstr ""
+
+#, python-format
+msgid "Orders: %(numbers)s"
 msgstr ""
 
 #, python-format
@@ -509,7 +1020,8 @@ msgid "language"
 msgstr ""
 
 msgid ""
-"Language of the site when the request was sent; the customer's emails use it."
+"Language of the site when the request was sent; the customer's emails use "
+"it."
 msgstr ""
 
 msgid "new"
@@ -533,9 +1045,6 @@ msgstr ""
 msgid "city"
 msgstr ""
 
-msgid "Nova Poshta office"
-msgstr ""
-
 msgid "Branch or parcel locker number, as the customer wrote it."
 msgstr ""
 
@@ -543,9 +1052,6 @@ msgid "preferred contact"
 msgstr ""
 
 msgid "customer comment"
-msgstr ""
-
-msgid "status"
 msgstr ""
 
 msgid "total, UAH"
@@ -558,6 +1064,9 @@ msgid "Visible only in the admin."
 msgstr ""
 
 msgid "orders"
+msgstr ""
+
+msgid "Can edit every field of an order"
 msgstr ""
 
 msgid "variety name"
@@ -590,6 +1099,9 @@ msgstr ""
 msgid "pre-orders"
 msgstr ""
 
+msgid "Can edit every field of a pre-order"
+msgstr ""
+
 #, python-format
 msgid "Pre-order from %(name)s"
 msgstr ""
@@ -609,40 +1121,22 @@ msgstr ""
 msgid "contact messages"
 msgstr ""
 
+msgid "Order items"
+msgstr ""
+
 msgid "Enter a valid phone number, e.g. +380 50 123 45 67."
 msgstr ""
 
 msgid "Name"
 msgstr ""
 
-msgid "Phone"
-msgstr ""
-
 msgid "Email"
-msgstr ""
-
-msgid "City"
 msgstr ""
 
 msgid "Preferred contact"
 msgstr ""
 
-msgid "Comment"
-msgstr ""
-
-msgid "Variety"
-msgstr ""
-
-msgid "Type"
-msgstr ""
-
-msgid "Qty"
-msgstr ""
-
 msgid "Price"
-msgstr ""
-
-msgid "Sum"
 msgstr ""
 
 msgid "Total"
@@ -679,5 +1173,23 @@ msgstr ""
 msgid "English"
 msgstr ""
 
-msgid "Django administration"
+msgid "Vineyard"
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Errors"
+msgstr ""
+
+msgid "New photos"
+msgstr ""
+
+msgid "Already on the site"
+msgstr ""
+
+msgid "Most ordered in 30 days"
+msgstr ""
+
+msgid "Most viewed varieties"
 msgstr ""
