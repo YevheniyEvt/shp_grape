@@ -24,6 +24,11 @@ describe("format", () => {
     expect(plain(formatPrice(30, "en"))).toBe("UAH 30");
   });
 
+  it("shows kopecks when there are some", () => {
+    expect(plain(formatPrice(77.5, "uk"))).toBe("77,50 ₴");
+    expect(plain(formatPrice(1200.05, "en"))).toBe("UAH 1,200.05");
+  });
+
   it("formats prices without Intl currency data, so server and browser agree", () => {
     // Node and Chromium ship different ICU data: `currency` style gives "₴" in one and "грн"
     // in the other, which broke hydration of the price block.

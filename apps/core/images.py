@@ -14,6 +14,7 @@ from django.db.models.fields.files import FieldFile
 from django.db.models.signals import post_delete, pre_save
 from django.dispatch import receiver
 from imagekit.cachefiles import ImageCacheFile
+from imagekit.cachefiles.backends import CacheFileState
 from imagekit.models.fields.utils import ImageSpecFileDescriptor
 
 
@@ -44,6 +45,9 @@ def rendition_files(
 def delete_files(files: list[ImageCacheFile]) -> None:
     for file in files:
         file.storage.delete(file.name)
+        # imagekit remembers which files exist: without this, a new photo with the same name
+        # would never get its renditions.
+        file.cachefile_backend.set_state(file, CacheFileState.DOES_NOT_EXIST)
 
 
 def _schedule_delete(files: list[ImageCacheFile]) -> None:

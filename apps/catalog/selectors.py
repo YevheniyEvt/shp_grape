@@ -230,3 +230,7 @@ def random_photos(limit: int) -> QuerySet[VarietyPhoto]:
         .select_related("variety")
         .order_by("?")[:limit]
     )
+
+
+def most_viewed_varieties(limit: int = 5) -> QuerySet[Variety]:
+    return Variety.objects.filter(views_count__gt=0).order_by("-views_count", "pk")[:limit]

@@ -8,6 +8,7 @@ from typing import Any
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone, translation
+from simple_history.utils import bulk_update_with_history
 
 from apps.catalog.selectors import published_varieties
 from apps.orders import emails
@@ -95,4 +96,13 @@ def create_contact_message(data: dict[str, Any], language: str) -> ContactMessag
 
 def set_status(queryset, status: str) -> int:
     """Change the status of the given orders or pre-orders (an admin action)."""
-    return queryset.exclude(status=status).update(status=status, updated_at=timezone.now())
+    with transaction.atomic():
+        # A plain queryset: the admin one has aggregates, which cannot be locked.
+        rows = queryset.model.objects.filter(pk__in=list(queryset.values_list("pk", flat=True)))
+        objects = list(rows.exclude(status=status).select_for_update())
+        for obj in objects:
+            obj.status, obj.updated_at = status, timezone.now()
+        fields = ["status", "updated_at"]
+        if hasattr(queryset.model, "history"):
+            return bulk_update_with_history(objects, queryset.model, fields)
+        return queryset.model.objects.bulk_update(objects, fields)

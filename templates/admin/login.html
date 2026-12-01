@@ -1,0 +1,11 @@
+{% extends "admin/login.html" %}
+{% load i18n core_tags %}
+{% comment %} Extends the theme's login page (this file shadows it) with the project version. {% endcomment %}
+
+{% block login_after %}
+  {{ block.super }}
+  {% project_version as version %}
+  <p id="site-version" class="mt-6 text-center text-xs">
+    {% blocktranslate %}Version {{ version }}{% endblocktranslate %}
+  </p>
+{% endblock %}

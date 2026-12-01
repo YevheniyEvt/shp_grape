@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shp_grape\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 20:21+0200\n"
+"POT-Creation-Date: 2026-12-01 19:31+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,8 +27,30 @@ msgid ""
 "Select several files at once; they are added after the existing photos."
 msgstr "Виберіть одразу кілька файлів — їх буде додано після наявних фото."
 
+msgid "ZIP archive"
+msgstr "ZIP-архів"
+
+msgid ""
+"Files are named after the slug of the variety: rubin_1.jpg, rubin_2.jpg."
+msgstr "Файли називаються за slug сорту: rubin_1.jpg, rubin_2.jpg."
+
+msgid "Only check the archive"
+msgstr "Лише перевірити архів"
+
+msgid ""
+"Shows what would be added. Untick and choose the file again to add photos."
+msgstr ""
+"Показує, що буде додано. Щоб додати фото, зніміть позначку й виберіть файл "
+"ще раз."
+
 msgid "preview"
 msgstr "прев'ю"
+
+msgid "Price list"
+msgstr "Прайс-лист"
+
+msgid "Import tools"
+msgstr "Інструменти імпорту"
 
 msgid "Characteristics"
 msgstr "Характеристики"
@@ -47,6 +69,52 @@ msgstr "Статистика"
 
 msgid "photo"
 msgstr "фото"
+
+msgid "Download PDF"
+msgstr "Завантажити PDF"
+
+msgid "Download XLSX"
+msgstr "Завантажити XLSX"
+
+msgid "Publish on the site"
+msgstr "Опублікувати на сайті"
+
+msgid "Publish the price list"
+msgstr "Опублікувати прайс-лист"
+
+msgid "The price list visitors download is replaced with a new PDF."
+msgstr "Прайс-лист, який завантажують відвідувачі, буде замінено новим PDF."
+
+msgid "Publish"
+msgstr "Опублікувати"
+
+msgid "The price list on the site is updated."
+msgstr "Прайс-лист на сайті оновлено."
+
+msgid "Excel template"
+msgstr "Шаблон Excel"
+
+msgid "Photos from a ZIP archive"
+msgstr "Фото із ZIP-архіву"
+
+msgid "Nothing was added: fix the errors and try again."
+msgstr "Нічого не додано: виправте помилки й спробуйте ще раз."
+
+#, python-format
+msgid "%d photo can be added."
+msgid_plural "%d photos can be added."
+msgstr[0] "Можна додати %d фото."
+msgstr[1] "Можна додати %d фото."
+msgstr[2] "Можна додати %d фото."
+msgstr[3] "Можна додати %d фото."
+
+#, python-format
+msgid "%d photo added."
+msgid_plural "%d photos added."
+msgstr[0] "Додано %d фото."
+msgstr[1] "Додано %d фото."
+msgstr[2] "Додано %d фото."
+msgstr[3] "Додано %d фото."
 
 msgid "Catalog"
 msgstr "Каталог"
@@ -211,6 +279,9 @@ msgstr "перегляди"
 msgid "variety"
 msgstr "сорт"
 
+msgid "Can edit every field of a variety"
+msgstr "Може змінювати всі поля сорту"
+
 msgid "The upper bound must not be less than the lower one."
 msgstr "Верхня межа не може бути меншою за нижню."
 
@@ -252,6 +323,62 @@ msgstr "відео"
 
 msgid "videos"
 msgstr "відео"
+
+#, python-format
+msgid "The file is larger than %(size)d MB."
+msgstr "Файл більший за %(size)d МБ."
+
+msgid "There are no files in the archive."
+msgstr "В архіві немає файлів."
+
+#, python-format
+msgid "The archive has more than %(count)d files."
+msgstr "В архіві більше ніж %(count)d файлів."
+
+msgid "Name the file <slug>_1.jpg (jpg, png or webp)."
+msgstr "Назвіть файл <slug>_1.jpg (jpg, png або webp)."
+
+#, python-format
+msgid "There is no variety “%(slug)s”."
+msgstr "Немає сорту «%(slug)s»."
+
+#, python-format
+msgid "The unpacked files are larger than %(size)d MB."
+msgstr "Розпаковані файли більші за %(size)d МБ."
+
+msgid "The file cannot be unpacked."
+msgstr "Файл не вдалося розпакувати."
+
+msgid "This is not a ZIP archive."
+msgstr "Це не ZIP-архів."
+
+msgid "Variety"
+msgstr "Сорт"
+
+msgid "Ripening"
+msgstr "Дозрівання"
+
+msgid "Berry colour"
+msgstr "Колір ягоди"
+
+msgid "Cutting, UAH"
+msgstr "Живець, грн"
+
+msgid "Sapling, UAH"
+msgstr "Саджанець, грн"
+
+#, python-format
+msgid "Price list, %(date)s"
+msgstr "Прайс-лист, %(date)s"
+
+msgid "Varieties: all fields"
+msgstr "Сорти: усі поля"
+
+msgid "Varieties"
+msgstr "Сорти"
+
+msgid "Reference lists"
+msgstr "Довідники"
 
 msgid "Enter a link to a YouTube video."
 msgstr "Введіть посилання на відео YouTube."
@@ -413,8 +540,161 @@ msgstr "альбом"
 msgid "albums"
 msgstr "альбоми"
 
+msgid "News"
+msgstr "Новини"
+
+msgid "Articles"
+msgstr "Статті"
+
+#, python-format
+msgid "Version %(version)s"
+msgstr "Версія %(version)s"
+
+msgid "Dashboard"
+msgstr "Головна"
+
+msgid "Orders and requests"
+msgstr "Замовлення й заявки"
+
+msgid "Orders"
+msgstr "Замовлення"
+
+msgid "Pre-orders"
+msgstr "Передзамовлення"
+
+msgid "Messages"
+msgstr "Повідомлення"
+
+msgid "Ripening periods"
+msgstr "Терміни дозрівання"
+
+msgid "Berry colours"
+msgstr "Кольори ягід"
+
+msgid "Pulp consistencies"
+msgstr "Консистенція м’якоті"
+
+msgid "Tastes"
+msgstr "Смаки"
+
+msgid "Growth vigour"
+msgstr "Сила росту"
+
+msgid "Albums"
+msgstr "Альбоми"
+
+msgid "Pages"
+msgstr "Сторінки"
+
+msgid "Useful links"
+msgstr "Корисні посилання"
+
+msgid "Access"
+msgstr "Доступ"
+
+msgid "Users"
+msgstr "Користувачі"
+
+msgid "Groups"
+msgstr "Групи"
+
 msgid "Core"
 msgstr "Ядро"
+
+#, python-format
+msgid "%(sum)s UAH"
+msgstr "%(sum)s грн"
+
+msgid "New orders"
+msgstr "Нові замовлення"
+
+msgid "New pre-orders"
+msgstr "Нові передзамовлення"
+
+msgid "New messages"
+msgstr "Нові повідомлення"
+
+msgid "Orders in 7 days"
+msgstr "Замовлення за 7 днів"
+
+msgid "Orders in 30 days"
+msgstr "Замовлення за 30 днів"
+
+#, python-format
+msgid "Orders: %(count)d"
+msgstr "Замовлень: %(count)d"
+
+msgid "Order"
+msgstr "Замовлення"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Customer"
+msgstr "Клієнт"
+
+msgid "Sum"
+msgstr "Сума"
+
+msgid "Ordered, pcs"
+msgstr "Замовлено, шт."
+
+msgid "Views"
+msgstr "Перегляди"
+
+#, python-format
+msgid "“%(value)s” is not a number."
+msgstr "«%(value)s» не є числом."
+
+#, python-format
+msgid "“%(value)s” is not a whole number."
+msgstr "«%(value)s» не є цілим числом."
+
+#, python-format
+msgid "Write “так” or “ні” instead of “%(value)s”."
+msgstr "Напишіть «так» або «ні» замість «%(value)s»."
+
+#, python-format
+msgid "“%(value)s” is not a date; use 31.12.2026 or 2026-12-31."
+msgstr "«%(value)s» не є датою; напишіть 31.12.2026 або 2026-12-31."
+
+#, python-format
+msgid "Unknown value “%(value)s”. Allowed: %(allowed)s."
+msgstr "Невідоме значення «%(value)s». Можливі: %(allowed)s."
+
+#, python-format
+msgid "Repeated columns: %(names)s."
+msgstr "Колонки повторюються: %(names)s."
+
+#, python-format
+msgid "Unknown columns: %(names)s."
+msgstr "Невідомі колонки: %(names)s."
+
+msgid "The file must have the column “slug”."
+msgstr "У файлі має бути колонка «slug»."
+
+#, python-format
+msgid "The file may have at most %(count)d row."
+msgid_plural "The file may have at most %(count)d rows."
+msgstr[0] "У файлі може бути не більше ніж %(count)d рядок."
+msgstr[1] "У файлі може бути не більше ніж %(count)d рядки."
+msgstr[2] "У файлі може бути не більше ніж %(count)d рядків."
+msgstr[3] "У файлі може бути не більше ніж %(count)d рядка."
+
+msgid "The slug is required."
+msgstr "Потрібен slug."
+
+#, python-format
+msgid "There is no “%(slug)s”. Leave the slug empty to add a new object."
+msgstr "Немає «%(slug)s». Щоб додати новий об’єкт, залиште slug порожнім."
+
+#, python-format
+msgid "The slug “%(slug)s” is repeated in the file."
+msgstr "Slug «%(slug)s» повторюється у файлі."
+
+msgid "Nothing was imported: the data changed after the preview. Try again."
+msgstr ""
+"Нічого не імпортовано: дані змінилися після перегляду. Спробуйте ще раз."
 
 msgid "created at"
 msgstr "створено"
@@ -432,9 +712,213 @@ msgstr ""
 "Частина адреси сторінки. Формується автоматично з української назви й не "
 "змінюється при перейменуванні."
 
-#, python-format
-msgid "Version %(version)s"
-msgstr "Версія %(version)s"
+msgid "- Select an option -"
+msgstr "- Виберіть -"
+
+msgid "Add row"
+msgstr "Додати рядок"
+
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr ""
+"Після створення користувача можна буде змінити інші його налаштування."
+
+msgid "All applications"
+msgstr "Усі розділи"
+
+msgid "Apply Filters"
+msgstr "Застосувати фільтри"
+
+msgid "Available shortcuts"
+msgstr "Доступні комбінації клавіш"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Changelist shortcuts"
+msgstr "Клавіші списку"
+
+msgid "Changes"
+msgstr "Зміни"
+
+msgid ""
+"Choose a date from the list below to revert to a previous version of this "
+"object"
+msgstr "Виберіть дату, щоб переглянути попередню версію об’єкта."
+
+msgid "Choose file to upload"
+msgstr "Виберіть файл"
+
+msgid "Click to cancel"
+msgstr "Натисніть, щоб скасувати"
+
+msgid "Click to download"
+msgstr "Натисніть, щоб завантажити"
+
+msgid "Command tool shortcuts"
+msgstr "Клавіші пошуку"
+
+msgid "Create new record"
+msgstr "Створити запис"
+
+msgid "Dark"
+msgstr "Темна"
+
+msgid "Date from"
+msgstr "Дата від"
+
+msgid "Date to"
+msgstr "Дата до"
+
+msgid "False"
+msgstr "Ні"
+
+msgid "Field"
+msgstr "Поле"
+
+msgid "Forgotten your login credentials?"
+msgstr "Забули дані для входу?"
+
+msgid "General"
+msgstr "Загальне"
+
+msgid "Global shortcuts"
+msgstr "Загальні клавіші"
+
+msgid "Go back"
+msgstr "Назад"
+
+msgid "Image preview"
+msgstr "Перегляд зображення"
+
+msgid "Invalid filter has been entered."
+msgstr "Введено неправильний фільтр."
+
+msgid "Light"
+msgstr "Світла"
+
+msgid "Navigate"
+msgstr "Перейти"
+
+msgid "New value"
+msgstr "Нове значення"
+
+msgid "Next"
+msgstr "Далі"
+
+msgid "No data"
+msgstr "Немає даних"
+
+msgid "No results found"
+msgstr "Нічого не знайдено"
+
+msgid "Nothing matched your search"
+msgstr "За вашим запитом нічого не знайдено"
+
+msgid "Old value"
+msgstr "Старе значення"
+
+msgid "Open command tool"
+msgstr "Відкрити пошук"
+
+msgid "Open selection"
+msgstr "Відкрити вибране"
+
+msgid "Open selection in new tab"
+msgstr "Відкрити вибране в новій вкладці"
+
+msgid "Open shortcuts list"
+msgstr "Відкрити список клавіш"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Recent searches"
+msgstr "Останні пошуки"
+
+msgid "Record picture"
+msgstr "Зображення запису"
+
+msgid "Reset filters"
+msgstr "Скинути фільтри"
+
+msgid "Return to site"
+msgstr "Повернутися на сайт"
+
+msgid "Run"
+msgstr "Виконати"
+
+msgid "Search apps and models..."
+msgstr "Пошук розділів…"
+
+msgid "Select"
+msgstr "Вибрати"
+
+msgid "Select action to run"
+msgstr "Виберіть дію"
+
+msgid "Select format"
+msgstr "Виберіть формат"
+
+msgid "Select record"
+msgstr "Вибрати запис"
+
+msgid "Select value"
+msgstr "Виберіть значення"
+
+msgid "System"
+msgstr "Системна"
+
+msgid "This exporter will export the following fields"
+msgstr "Буде експортовано такі поля"
+
+msgid "This item will be deleted."
+msgstr "Цей елемент буде видалено."
+
+msgid "This page yielded into no results."
+msgstr "На цій сторінці нічого немає."
+
+msgid "To"
+msgstr "До"
+
+msgid "Toggle dark/light mode"
+msgstr "Перемкнути темну/світлу тему"
+
+msgid "Toggle filter"
+msgstr "Показати або сховати фільтр"
+
+msgid "Toggle password visibility"
+msgstr "Показати або сховати пароль"
+
+msgid "Toggle sidebar"
+msgstr "Показати або сховати меню"
+
+msgid "True"
+msgstr "Так"
+
+msgid "Type to search"
+msgstr "Введіть для пошуку"
+
+msgid "Value"
+msgstr "Значення"
+
+msgid "View traceback"
+msgstr "Показати деталі помилки"
+
+msgid "Welcome"
+msgstr "Вітаємо"
+
+msgid "Welcome back to"
+msgstr "З поверненням"
+
+msgid "You have been successfully logged out from the administration"
+msgstr "Ви вийшли з адмінки"
+
+msgid "entry"
+msgid_plural "entries"
+msgstr[0] "запис"
+msgstr[1] "записи"
+msgstr[2] "записів"
+msgstr[3] "запису"
 
 #, python-format
 msgid "%(count)d entry marked as «%(status)s»."
@@ -451,14 +935,20 @@ msgstr "Позначити як «{status}»"
 msgid "sum, UAH"
 msgstr "сума, грн"
 
-msgid "Customer"
-msgstr "Клієнт"
-
 msgid "Delivery"
 msgstr "Доставка"
 
 msgid "Dates"
 msgstr "Дати"
+
+msgid "status"
+msgstr "статус"
+
+msgid "Print invoices (PDF)"
+msgstr "Друк накладних (PDF)"
+
+msgid "Print the picking list (PDF)"
+msgstr "Друк списку для збирання (PDF)"
 
 msgid "items"
 msgstr "позицій"
@@ -477,8 +967,40 @@ msgstr[1] "%(count)d повідомлення оброблено."
 msgstr[2] "%(count)d повідомлень оброблено."
 msgstr[3] "%(count)d повідомлення оброблено."
 
-msgid "Orders"
-msgstr "Замовлення"
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "City"
+msgstr "Місто"
+
+msgid "Nova Poshta office"
+msgstr "Відділення Нової пошти"
+
+msgid "Comment"
+msgstr "Коментар"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Qty"
+msgstr "К-сть"
+
+msgid "Price, UAH"
+msgstr "Ціна, грн"
+
+msgid "Sum, UAH"
+msgstr "Сума, грн"
+
+#, python-format
+msgid "Total: %(sum)s UAH"
+msgstr "Разом: %(sum)s грн"
+
+msgid "Picking list"
+msgstr "Список для збирання"
+
+#, python-format
+msgid "Orders: %(numbers)s"
+msgstr "Замовлення: %(numbers)s"
 
 #, python-format
 msgid "Order %(number)s"
@@ -543,9 +1065,6 @@ msgstr "номер"
 msgid "city"
 msgstr "місто"
 
-msgid "Nova Poshta office"
-msgstr "Відділення Нової пошти"
-
 msgid "Branch or parcel locker number, as the customer wrote it."
 msgstr "Номер відділення або поштомату, як написав клієнт."
 
@@ -554,9 +1073,6 @@ msgstr "зручний спосіб зв'язку"
 
 msgid "customer comment"
 msgstr "коментар клієнта"
-
-msgid "status"
-msgstr "статус"
 
 msgid "total, UAH"
 msgstr "сума, грн"
@@ -569,6 +1085,9 @@ msgstr "Видно лише в адмінці."
 
 msgid "orders"
 msgstr "замовлення"
+
+msgid "Can edit every field of an order"
+msgstr "Може змінювати всі поля замовлення"
 
 msgid "variety name"
 msgstr "назва сорту"
@@ -600,6 +1119,9 @@ msgstr "передзамовлення"
 msgid "pre-orders"
 msgstr "передзамовлення"
 
+msgid "Can edit every field of a pre-order"
+msgstr "Може змінювати всі поля передзамовлення"
+
 #, python-format
 msgid "Pre-order from %(name)s"
 msgstr "Передзамовлення від %(name)s"
@@ -619,41 +1141,23 @@ msgstr "повідомлення з сайту"
 msgid "contact messages"
 msgstr "повідомлення з сайту"
 
+msgid "Order items"
+msgstr "Позиції замовлень"
+
 msgid "Enter a valid phone number, e.g. +380 50 123 45 67."
 msgstr "Введіть коректний номер телефону, наприклад +380 50 123 45 67."
 
 msgid "Name"
 msgstr "Ім'я"
 
-msgid "Phone"
-msgstr "Телефон"
-
 msgid "Email"
 msgstr "Email"
-
-msgid "City"
-msgstr "Місто"
 
 msgid "Preferred contact"
 msgstr "Зручний спосіб зв'язку"
 
-msgid "Comment"
-msgstr "Коментар"
-
-msgid "Variety"
-msgstr "Сорт"
-
-msgid "Type"
-msgstr "Тип"
-
-msgid "Qty"
-msgstr "К-сть"
-
 msgid "Price"
 msgstr "Ціна"
-
-msgid "Sum"
-msgstr "Сума"
 
 msgid "Total"
 msgstr "Разом"
@@ -691,5 +1195,26 @@ msgstr "Українська"
 msgid "English"
 msgstr "Англійська"
 
-msgid "Django administration"
-msgstr "Адміністрування Django"
+msgid "Vineyard"
+msgstr "Виноградник"
+
+msgid "Upload"
+msgstr "Завантажити"
+
+msgid "Errors"
+msgstr "Помилки"
+
+msgid "New photos"
+msgstr "Нові фото"
+
+msgid "Already on the site"
+msgstr "Уже є на сайті"
+
+msgid "Most ordered in 30 days"
+msgstr "Найчастіше замовляли за 30 днів"
+
+msgid "Most viewed varieties"
+msgstr "Найпопулярніші сорти за переглядами"
+
+#~ msgid "Django administration"
+#~ msgstr "Адміністрування Django"

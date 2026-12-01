@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand, CommandParser
 
 from apps.catalog import demo as catalog_demo
 from apps.content import demo as content_demo
-from apps.core.services import ensure_superuser
+from apps.core.services import ensure_manager, ensure_superuser
 from apps.orders import demo as orders_demo
 
 
@@ -52,6 +52,7 @@ class Command(BaseCommand):
         orders = orders_demo.seed_orders()
         self.stdout.write(self.style.SUCCESS(f"Orders and requests created: {len(orders)}"))
         self._ensure_superuser()
+        self._ensure_manager()
 
     def _ensure_superuser(self) -> None:
         username = os.environ.get("DJANGO_SUPERUSER_USERNAME", "")
@@ -64,3 +65,10 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"Superuser created: {username}"))
         else:
             self.stdout.write(f"Superuser already exists: {username}")
+
+    def _ensure_manager(self) -> None:
+        # No default password: the demo is reachable from the internet after the deploy.
+        username = os.environ.get("DEMO_MANAGER_USERNAME", "")
+        password = os.environ.get("DEMO_MANAGER_PASSWORD", "")
+        if username and password and ensure_manager(username, password):
+            self.stdout.write(self.style.SUCCESS(f"Manager created: {username}"))

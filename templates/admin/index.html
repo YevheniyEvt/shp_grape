@@ -1,0 +1,40 @@
+{% extends "admin/index.html" %}
+{% load i18n unfold %}
+{% comment %} The admin home page; the data comes from apps/core/dashboard.py. {% endcomment %}
+
+{% block content %}
+  <div class="flex flex-col gap-6">
+    {% if cards %}
+      <div class="dashboard-cards">
+        {% for card in cards %}
+          {% component "unfold/components/card.html" with href=card.url title=card.title %}
+            <div class="font-semibold text-2xl text-important">{{ card.value }}</div>
+            {% if card.note %}<p class="mt-1 text-subtle">{{ card.note }}</p>{% endif %}
+          {% endcomponent %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if recent_orders %}
+      {% translate "New orders" as title %}
+      {% component "unfold/components/card.html" with title=title %}
+        {% component "unfold/components/table.html" with table=recent_orders card_included=1 striped=1 %}{% endcomponent %}
+      {% endcomponent %}
+    {% endif %}
+
+    <div class="dashboard-tables">
+      {% if top_ordered %}
+        {% translate "Most ordered in 30 days" as title %}
+        {% component "unfold/components/card.html" with title=title %}
+          {% component "unfold/components/table.html" with table=top_ordered card_included=1 striped=1 %}{% endcomponent %}
+        {% endcomponent %}
+      {% endif %}
+      {% if top_viewed %}
+        {% translate "Most viewed varieties" as title %}
+        {% component "unfold/components/card.html" with title=title %}
+          {% component "unfold/components/table.html" with table=top_viewed card_included=1 striped=1 %}{% endcomponent %}
+        {% endcomponent %}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

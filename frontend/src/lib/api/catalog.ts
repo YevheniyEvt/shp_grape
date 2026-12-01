@@ -1,12 +1,13 @@
 /**
- * Catalog API (`/api/catalog/`). Server-side reads are cached for a few minutes, so admin
- * changes show up quickly while repeated visits do not hit Django.
+ * Catalog API (`/api/catalog/`). Server-side reads are cached for a few minutes and tagged, so
+ * Django can refresh them right after a change in the admin (`/api/revalidate`).
  */
 
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 
 import type { Locale } from "@/i18n/config";
 import { CATALOG_PAGE_SIZE } from "@/lib/catalog-query";
+import { CATALOG_TAG } from "@/lib/cache-tags";
 import type { components } from "@/types/api";
 
 import { ApiError, apiFetch } from "./client";
@@ -37,6 +38,7 @@ async function orNull<T>(request: Promise<T>): Promise<T | null> {
 export async function getVarieties(locale: Locale, query: string): Promise<VarietyPage> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
   const params = new URLSearchParams(query);
   params.set("page_size", String(CATALOG_PAGE_SIZE));
   const page = await orNull(apiFetch<VarietyPage>(`/api/catalog/varieties/?${params}`, { locale }));
@@ -46,6 +48,7 @@ export async function getVarieties(locale: Locale, query: string): Promise<Varie
 export async function getVariety(locale: Locale, slug: string): Promise<VarietyDetail | null> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
   return orNull(
     apiFetch<VarietyDetail>(`/api/catalog/varieties/${encodeURIComponent(slug)}/`, { locale }),
   );
@@ -54,6 +57,7 @@ export async function getVariety(locale: Locale, slug: string): Promise<VarietyD
 export async function getFilterOptions(locale: Locale): Promise<FilterOptions> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
   return apiFetch<FilterOptions>("/api/catalog/filters/", { locale });
 }
 
@@ -61,6 +65,7 @@ export async function getFilterOptions(locale: Locale): Promise<FilterOptions> {
 export async function getLetters(locale: Locale): Promise<string[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
   return apiFetch<string[]>("/api/catalog/letters/", { locale });
 }
 
@@ -76,5 +81,6 @@ export async function getAvailableLetters(locale: Locale): Promise<string[] | nu
 export async function getRandomPhotos(locale: Locale, limit: number): Promise<RandomPhoto[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
   return apiFetch<RandomPhoto[]>(`/api/catalog/photos/random/?limit=${limit}`, { locale });
 }

@@ -7,3 +7,42 @@
   overflow-y: auto;
   padding: 0.5rem 0.75rem;
 }
+
+/* Dashboard (templates/admin/index.html). */
+.dashboard-cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.dashboard-tables {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+}
+
+/* Language tabs of translated fields in the theme colours. */
+.ui-tabs .ui-tabs-nav li.ui-tabs-tab {
+  border: 0;
+  background: none;
+}
+
+.ui-tabs .ui-tabs-nav li.ui-tabs-tab a {
+  border-radius: var(--border-radius, 6px);
+  background: transparent;
+  color: inherit;
+}
+
+.ui-tabs .ui-tabs-nav li.ui-tabs-tab.ui-tabs-active a {
+  background: var(--color-primary-600);
+  color: #fff;
+}
+
+/* Theme switch in the user menu: the Ukrainian names do not fit in one row. */
+.\@container:has(> a[x-on\:click^="switchTheme"]) {
+  flex-direction: column;
+}
+
+.\@container > a[x-on\:click^="switchTheme"] {
+  margin-inline: 0;
+}

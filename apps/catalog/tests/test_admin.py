@@ -181,8 +181,10 @@ def test_variety_with_photo_and_video_rows_is_saved(admin_client):
         "photos-TOTAL_FORMS": "1",
         "photos-0-image": make_image("a.jpg"),
         "photos-0-alt_uk": "Грона",
+        "photos-0-order": "0",
         "videos-TOTAL_FORMS": "1",
         "videos-0-youtube_url": "https://youtu.be/dQw4w9WgXcQ",
+        "videos-0-order": "0",
     }
 
     assert admin_client.post(url, data).status_code == 302

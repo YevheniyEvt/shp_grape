@@ -3,9 +3,10 @@
  * the gallery. Server-only cached reads (`"use cache"`); admin changes appear within minutes.
  */
 
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 
 import type { Locale } from "@/i18n/config";
+import { CATALOG_TAG, CONTENT_TAG } from "@/lib/cache-tags";
 import type { SitemapEntries } from "@/lib/known-slugs";
 import type { components } from "@/types/api";
 
@@ -59,6 +60,7 @@ async function orNull<T>(request: Promise<T>): Promise<T | null> {
 export async function getSiteSettings(locale: Locale): Promise<SiteSettings> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
   try {
     return await apiFetch<SiteSettings>("/api/content/settings/", { locale });
   } catch {
@@ -69,6 +71,7 @@ export async function getSiteSettings(locale: Locale): Promise<SiteSettings> {
 export async function getHome(locale: Locale): Promise<HomeContent> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CATALOG_TAG, CONTENT_TAG);
   return apiFetch<HomeContent>("/api/content/home/", { locale });
 }
 
@@ -77,6 +80,7 @@ const EMPTY_PAGE = { count: 0, next: null, previous: null, results: [] };
 export async function getNewsPage(locale: Locale, page: number): Promise<NewsPage> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
   const result = await orNull(
     apiFetch<NewsPage>(`/api/content/news/?page=${page}&page_size=${CONTENT_PAGE_SIZE}`, {
       locale,
@@ -88,12 +92,14 @@ export async function getNewsPage(locale: Locale, page: number): Promise<NewsPag
 export async function getNews(locale: Locale, slug: string): Promise<NewsDetail | null> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
   return orNull(apiFetch<NewsDetail>(`/api/content/news/${encodeURIComponent(slug)}/`, { locale }));
 }
 
 export async function getArticlesPage(locale: Locale, page: number): Promise<ArticlePage> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
   const result = await orNull(
     apiFetch<ArticlePage>(`/api/content/articles/?page=${page}&page_size=${CONTENT_PAGE_SIZE}`, {
       locale,
@@ -105,6 +111,7 @@ export async function getArticlesPage(locale: Locale, page: number): Promise<Art
 export async function getArticle(locale: Locale, slug: string): Promise<ArticleDetail | null> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
   return orNull(
     apiFetch<ArticleDetail>(`/api/content/articles/${encodeURIComponent(slug)}/`, { locale }),
   );
@@ -113,12 +120,14 @@ export async function getArticle(locale: Locale, slug: string): Promise<ArticleD
 export async function getUsefulLinks(locale: Locale): Promise<UsefulLink[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
   return apiFetch<UsefulLink[]>("/api/content/links/", { locale });
 }
 
 export async function getContentPage(locale: Locale, slug: string): Promise<ContentPage | null> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
   return orNull(
     apiFetch<ContentPage>(`/api/content/pages/${encodeURIComponent(slug)}/`, { locale }),
   );
@@ -127,12 +136,14 @@ export async function getContentPage(locale: Locale, slug: string): Promise<Cont
 export async function getAlbums(locale: Locale): Promise<AlbumListItem[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
   return apiFetch<AlbumListItem[]>("/api/content/gallery/albums/", { locale });
 }
 
 export async function getAlbum(locale: Locale, slug: string): Promise<AlbumDetail | null> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
   return orNull(
     apiFetch<AlbumDetail>(`/api/content/gallery/albums/${encodeURIComponent(slug)}/`, {
       locale,
@@ -144,6 +155,7 @@ export async function getAlbum(locale: Locale, slug: string): Promise<AlbumDetai
 export async function getPhotoFeed(locale: Locale): Promise<FeedPage> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(CATALOG_TAG, CONTENT_TAG);
   return apiFetch<FeedPage>("/api/content/gallery/photos/?page=1", { locale });
 }
 
@@ -151,6 +163,7 @@ export async function getPhotoFeed(locale: Locale): Promise<FeedPage> {
 export async function getSitemapEntries(): Promise<SitemapEntries | null> {
   "use cache";
   cacheLife("hours");
+  cacheTag(CATALOG_TAG, CONTENT_TAG);
   try {
     return await apiFetch<SitemapEntries>("/api/content/sitemap/");
   } catch {

@@ -20,7 +20,7 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Container
 
 # Letters spelled the same in any position of a word.
 _BASE: dict[str, str] = {
@@ -164,10 +164,18 @@ class AutoSlugMixin(models.Model):
         localized: Any = getattr(self, f"{field}_{settings.LANGUAGE_CODE}", None)
         return str(localized or getattr(self, field, "") or "")
 
-    def generate_slug(self) -> str:
-        """Build a slug that is unique among objects of this model."""
+    def generate_slug(self, taken: Container[str] | None = None) -> str:
+        """
+        Build a slug that is unique among objects of this model.
+
+        `taken` replaces the database lookup when many objects are created at once.
+        """
         max_length = self._meta.get_field("slug").max_length or 50
         base = slugify_uk(self.get_slug_source()) or self.slug_fallback
+        if taken is not None:
+            return unique_slug(
+                base, lambda value: value in self.reserved_slugs or value in taken, max_length
+            )
         others = type(self)._default_manager.all()
         if self.pk:
             others = others.exclude(pk=self.pk)

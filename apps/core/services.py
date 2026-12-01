@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.db import DatabaseError, connection
 
 from apps.core.version import get_project_version
@@ -62,4 +63,19 @@ def ensure_superuser(username: str, email: str, password: str) -> bool:
     if user_model._default_manager.filter(**{user_model.USERNAME_FIELD: username}).exists():
         return False
     user_model._default_manager.create_superuser(username=username, email=email, password=password)
+    return True
+
+
+MANAGER_GROUP = "Менеджер"
+
+
+def ensure_manager(username: str, password: str) -> bool:
+    """Create a demo staff user with the manager role unless the username is taken."""
+    user_model = get_user_model()
+    if user_model._default_manager.filter(**{user_model.USERNAME_FIELD: username}).exists():
+        return False
+    user = user_model._default_manager.create_user(
+        username=username, password=password, is_staff=True
+    )
+    user.groups.add(Group.objects.get_or_create(name=MANAGER_GROUP)[0])
     return True
