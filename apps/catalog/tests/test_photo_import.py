@@ -35,6 +35,12 @@ def archive(files: dict[str, bytes]) -> io.BytesIO:
     return buffer
 
 
+@pytest.fixture(autouse=True)
+def _empty_storage(settings):
+    """File names matter here, and the in-memory storage is shared by all tests of a process."""
+    settings.STORAGES = {**settings.STORAGES}
+
+
 @pytest.fixture
 def variety():
     return VarietyFactory(name_uk="Рубін")
