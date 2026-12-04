@@ -99,20 +99,8 @@ def _range_field(verbose_name: Any, max_digits: int, decimal_places: int) -> mod
     )
 
 
-def _price_field(verbose_name: Any) -> models.DecimalField:
-    return models.DecimalField(
-        verbose_name,
-        max_digits=10,
-        decimal_places=2,
-        null=True,
-        blank=True,
-        validators=[MinValueValidator(0)],
-        help_text=_("In UAH."),
-    )
-
-
 class Variety(AutoSlugMixin, TimeStampedModel):
-    """A grape variety: characteristics, description, prices and availability."""
+    """A grape variety: characteristics and description; prices and stock are in its products."""
 
     name = models.CharField(_("name"), max_length=200)
     alt_names = models.CharField(
@@ -145,11 +133,6 @@ class Variety(AutoSlugMixin, TimeStampedModel):
     )
 
     description = RichTextField(_("description"))
-
-    cutting_price = _price_field(_("cutting price"))
-    cutting_available = models.BooleanField(_("cuttings available"), default=False)
-    sapling_price = _price_field(_("sapling price"))
-    sapling_available = models.BooleanField(_("saplings available"), default=False)
 
     is_featured = models.BooleanField(
         _("featured"), default=False, help_text=_("Shown on the home page.")

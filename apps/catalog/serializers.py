@@ -6,6 +6,8 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.catalog.models import Variety, VarietyPhoto, VarietyVideo
+from apps.inventory.models import ProductKind, Unit
+from apps.inventory.selectors import Reason, kind_ordering, open_kinds, variety_offers
 
 
 def absolute_url(serializer: serializers.Serializer, url: str) -> str:
@@ -49,12 +51,31 @@ class VideoSerializer(serializers.ModelSerializer):
         fields = ["id", "youtube_id", "youtube_url", "title"]
 
 
+class OfferSerializer(serializers.Serializer):
+    """A product of a variety: price per unit, stock and whether it can be ordered now."""
+
+    kind = serializers.ChoiceField(choices=ProductKind.choices)
+    unit = serializers.ChoiceField(choices=Unit.choices)
+    price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    orderable = serializers.BooleanField()
+    available = serializers.IntegerField(help_text="Free stock; the most that can be ordered.")
+    stock_left = serializers.IntegerField(
+        allow_null=True, help_text='Free stock when it is low ("N left"), otherwise null.'
+    )
+    reason = serializers.ChoiceField(
+        choices=[reason.value for reason in Reason],
+        allow_null=True,
+        help_text="Why the product cannot be ordered now.",
+    )
+
+
 class VarietyListSerializer(serializers.ModelSerializer):
     """Compact variety for catalog cards."""
 
     main_photo = serializers.SerializerMethodField()
     ripening = DictionarySerializer(allow_null=True)
     berry_color = DictionarySerializer(allow_null=True)
+    products = serializers.SerializerMethodField()
 
     class Meta:
         model = Variety
@@ -70,10 +91,7 @@ class VarietyListSerializer(serializers.ModelSerializer):
             "berry_weight_min",
             "berry_weight_max",
             "frost_resistance",
-            "cutting_price",
-            "cutting_available",
-            "sapling_price",
-            "sapling_available",
+            "products",
             "is_featured",
         ]
 
@@ -83,6 +101,16 @@ class VarietyListSerializer(serializers.ModelSerializer):
         if photos is None:
             photos = sorted(variety.photos.all(), key=lambda p: (not p.is_main, p.order, p.pk))
         return PhotoSerializer(photos[0], context=self.context).data if photos else None
+
+    @extend_schema_field(OfferSerializer(many=True))
+    def get_products(self, variety: Variety) -> list[dict]:
+        if not hasattr(variety, "active_products"):
+            variety.active_products = list(variety.products.active().order_by(kind_ordering()))
+        # Computed once per response: the same open kinds for every variety.
+        if "open_kinds" not in self.context:
+            self.context["open_kinds"] = open_kinds()
+        offers = variety_offers(variety, self.context["open_kinds"])
+        return OfferSerializer(offers, many=True).data
 
 
 class VarietyDetailSerializer(VarietyListSerializer):

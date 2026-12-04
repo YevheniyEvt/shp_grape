@@ -9,7 +9,8 @@ from django.utils.translation import gettext as _
 
 from apps.core.formats import money
 from apps.core.pdf import Document
-from apps.orders.models import Order, ProductKind
+from apps.inventory.models import ProductKind
+from apps.orders.models import Order
 from apps.orders.selectors import picking_list
 
 

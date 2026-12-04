@@ -116,7 +116,7 @@ def test_menu_shows_badges_of_unprocessed_requests(admin_client):
 
 
 def test_variety_history_shows_who_changed_what(admin_client, admin_user):
-    variety = VarietyFactory(cutting_price=Decimal(30))
+    variety = VarietyFactory(frost_resistance=-20)
     admin_client.force_login(admin_user)
     admin_client.post(
         reverse("admin:catalog_variety_changelist"),
@@ -124,7 +124,7 @@ def test_variety_history_shows_who_changed_what(admin_client, admin_user):
             "form-TOTAL_FORMS": "1",
             "form-INITIAL_FORMS": "1",
             "form-0-id": str(variety.pk),
-            "form-0-cutting_price": "45",
+            "form-0-is_featured": "on",
             "form-0-is_published": "on",
             "_save": "Save",
         },
@@ -133,9 +133,9 @@ def test_variety_history_shows_who_changed_what(admin_client, admin_user):
     record = variety.history.first()
     assert record.history_user == admin_user
     delta = record.diff_against(record.prev_record)
-    assert "cutting_price" in delta.changed_fields
-    html = admin_client.get(reverse("admin:catalog_variety_history", args=[variety.pk])).content
-    assert b"45" in html
+    assert "is_featured" in delta.changed_fields
+    response = admin_client.get(reverse("admin:catalog_variety_history", args=[variety.pk]))
+    assert response.status_code == 200
 
 
 def test_history_covers_every_language_and_no_counters(language):

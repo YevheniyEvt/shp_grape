@@ -24,6 +24,7 @@ import { placeOrder } from "@/lib/api/orders";
 import { itemKey } from "@/lib/cart/cart";
 import { useCart } from "@/lib/cart/store";
 import { formatPrice } from "@/lib/format";
+import { kindLabel, quantityLabel, unitOf } from "@/lib/products";
 import { checkoutSchema, CONTACT_METHODS, type CheckoutValues } from "@/lib/form-schemas";
 import { cn } from "@/lib/utils";
 
@@ -57,7 +58,8 @@ function OrderSummary() {
         {items.map((item) => (
           <li key={itemKey(item)} className="flex justify-between gap-3">
             <span>
-              {item.name}, {item.kind === "cutting" ? t("cutting") : t("sapling")} × {item.quantity}
+              {item.name}, {kindLabel(t, item.kind).toLowerCase()} ×{" "}
+              {quantityLabel(t, item.quantity, unitOf(item.kind))}
             </span>
             <span className="tabular-nums">{formatPrice(item.price * item.quantity, locale)}</span>
           </li>

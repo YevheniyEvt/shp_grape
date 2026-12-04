@@ -16,6 +16,14 @@ msgstr[1] "%(count)s позиції більше не продаються, їх
 msgstr[2] "%(count)s позицій більше не продаються, їх видалено з кошика."
 msgstr[3] "%(count)s позиції більше не продаються, їх видалено з кошика."
 
+#: frontend/src/lib/products.ts
+msgid "%(count)s kg"
+msgstr "%(count)s кг"
+
+#: frontend/src/lib/products.ts
+msgid "%(count)s pcs"
+msgstr "%(count)s шт."
+
 #: frontend/src/app/[lang]/gallery/page.tsx
 msgid "%(count)s photo"
 msgid_plural "%(count)s photos"
@@ -39,6 +47,10 @@ msgstr[0] "%(count)s перегляд"
 msgstr[1] "%(count)s перегляди"
 msgstr[2] "%(count)s переглядів"
 msgstr[3] "%(count)s перегляду"
+
+#: frontend/src/components/variety/price-block.tsx
+msgid "%(left)s left"
+msgstr "залишилось %(left)s"
 
 #: frontend/src/components/catalog/variety-card.tsx frontend/src/components/variety/characteristics.tsx
 msgid "%(value)s g"
@@ -224,13 +236,9 @@ msgstr "Коментар"
 msgid "Contacts"
 msgstr "Контакти"
 
-#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx frontend/src/components/variety/variety-details.tsx
+#: frontend/src/components/variety/variety-details.tsx frontend/src/lib/products.ts
 msgid "Cutting"
 msgstr "Живець"
-
-#: frontend/src/components/cart/checkout-form.tsx
-msgid "cutting"
-msgstr "живець"
 
 #: frontend/src/components/cart/quantity-input.tsx
 msgid "Decrease quantity"
@@ -251,6 +259,10 @@ msgstr "Ураження хворобами"
 #: frontend/src/components/catalog/filters-panel.tsx
 msgid "Disease susceptibility, points"
 msgstr "Ураження хворобами, бали"
+
+#: frontend/src/components/variety/notify-form.tsx
+msgid "Done! We will email you once it is back in stock."
+msgstr "Готово! Ми напишемо вам, щойно товар з'явиться."
 
 #: frontend/src/components/variety/characteristics.tsx
 msgid "down to %(value)s °C"
@@ -276,6 +288,10 @@ msgstr "Код помилки: %(code)s"
 msgid "Exit full screen"
 msgstr "Вийти з повноекранного режиму"
 
+#: frontend/src/components/cart/cart-view.tsx
+msgid "Fewer of some items are left than you wanted. The cart shows what is left."
+msgstr "Деяких товарів залишилось менше, ніж ви хотіли. У кошику вказано, скільки є."
+
 #: frontend/src/components/catalog/catalog-results.tsx frontend/src/components/catalog/filters-panel.tsx
 msgid "Filters"
 msgstr "Фільтри"
@@ -284,9 +300,17 @@ msgstr "Фільтри"
 msgid "Forum"
 msgstr "Форум"
 
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "from %(date)s"
+msgstr "з %(date)s"
+
 #: frontend/src/components/catalog/variety-card.tsx
 msgid "from %(price)s"
 msgstr "від %(price)s"
+
+#: frontend/src/components/catalog/variety-card.tsx
+msgid "from %(price)s per kg"
+msgstr "від %(price)s за кг"
 
 #: frontend/src/components/layout/footer.tsx
 msgid "From our vineyard"
@@ -328,9 +352,21 @@ msgstr "Перейти до каталогу"
 msgid "Grape cuttings and seedlings of table varieties from our own vineyard."
 msgstr "Живці та саджанці столових сортів винограду з власного виноградника."
 
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "Grape sales open soon"
+msgstr "Продаж винограду скоро розпочнеться"
+
 #: frontend/src/app/[lang]/catalog/[slug]/page.tsx
 msgid "Grape variety %(name)s: photos, characteristics and prices."
 msgstr "Сорт винограду %(name)s: фото, характеристики й ціни."
+
+#: frontend/src/components/variety/variety-details.tsx frontend/src/lib/products.ts
+msgid "Grapes"
+msgstr "Виноград"
+
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "Grapes are on sale now"
+msgstr "Виноград уже продається"
 
 #: frontend/src/components/catalog/filters-panel.tsx frontend/src/components/variety/characteristics.tsx
 msgid "Growth vigour"
@@ -371,6 +407,10 @@ msgstr "Лише в наявності"
 #: frontend/src/components/cart/quantity-input.tsx
 msgid "Increase quantity"
 msgstr "Збільшити кількість"
+
+#: frontend/src/components/variety/price-block.tsx
+msgid "kg"
+msgstr "кг"
 
 #: frontend/src/app/[lang]/page.tsx
 msgid "Latest articles"
@@ -440,6 +480,14 @@ msgstr "Далі"
 msgid "No connection to the server. Check the internet and try again."
 msgstr "Немає зв'язку із сервером. Перевірте інтернет і спробуйте ще раз."
 
+#: frontend/src/components/variety/price-block.tsx
+msgid "not in season"
+msgstr "не сезон"
+
+#: frontend/src/components/cart/cart-view.tsx
+msgid "Not sold in this season"
+msgstr "Не продається в цьому сезоні"
+
 #: frontend/src/components/catalog/catalog-results.tsx
 msgid "Nothing found"
 msgstr "Нічого не знайдено"
@@ -448,9 +496,17 @@ msgstr "Нічого не знайдено"
 msgid "Nothing has been published yet."
 msgstr "Тут поки нічого не опубліковано."
 
+#: frontend/src/components/variety/notify-form.tsx
+msgid "Notify me"
+msgstr "Повідомити"
+
 #: frontend/src/components/cart/checkout-form.tsx
 msgid "Nova Poshta office"
 msgstr "Відділення Нової пошти"
+
+#: frontend/src/components/cart/cart-view.tsx
+msgid "Only %(left)s left"
+msgstr "Залишилось лише %(left)s"
 
 #: frontend/src/components/layout/deferred-menus.tsx frontend/src/components/layout/mobile-menu.tsx
 msgid "Open menu"
@@ -463,6 +519,10 @@ msgstr "Відкрити фото %(number)s з %(total)s"
 #: frontend/src/app/[lang]/preorder/page.tsx
 msgid "Order cuttings and saplings of varieties that are not available yet."
 msgstr "Замовте живці й саджанці сортів, яких зараз немає в наявності."
+
+#: frontend/src/components/variety/price-block.tsx
+msgid "Orders are not taken in this season."
+msgstr "Зараз не сезон продажу."
 
 #: frontend/src/components/cart/cart-view.tsx frontend/src/components/catalog/variety-card.tsx
 msgid "Out of stock"
@@ -483,6 +543,14 @@ msgstr "Сторінку не знайдено"
 #: frontend/src/components/common/pagination.tsx
 msgid "Pages"
 msgstr "Сторінки"
+
+#: frontend/src/lib/products.ts
+msgid "per kg"
+msgstr "за кг"
+
+#: frontend/src/lib/products.ts
+msgid "per piece"
+msgstr "за шт."
 
 #: frontend/src/components/cart/checkout-form.tsx frontend/src/components/forms/preorder-form.tsx
 msgid "Phone"
@@ -540,9 +608,9 @@ msgstr "Ціни на деякі позиції змінилися. У коши�
 msgid "Print"
 msgstr "Друк"
 
-#: frontend/src/components/variety/price-block.tsx
+#: frontend/src/components/catalog/filters-panel.tsx frontend/src/components/variety/price-block.tsx
 msgid "Product type"
-msgstr "Тип садивного матеріалу"
+msgstr "Тип товару"
 
 #: frontend/src/components/catalog/filters-panel.tsx frontend/src/components/variety/characteristics.tsx
 msgid "Pulp"
@@ -584,13 +652,13 @@ msgstr "Скинути фільтри"
 msgid "Ripening period"
 msgstr "Термін дозрівання"
 
-#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx frontend/src/components/variety/variety-details.tsx
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "Sales season"
+msgstr "Сезон продажу"
+
+#: frontend/src/components/variety/variety-details.tsx frontend/src/lib/products.ts
 msgid "Sapling"
 msgstr "Саджанець"
-
-#: frontend/src/components/cart/checkout-form.tsx
-msgid "sapling"
-msgstr "саджанець"
 
 #: frontend/src/components/catalog/catalog-search.tsx
 msgid "Search by name"
@@ -603,6 +671,10 @@ msgstr "Результати пошуку"
 #: frontend/src/components/content/contact-form.tsx
 msgid "Send"
 msgstr "Надіслати"
+
+#: frontend/src/components/variety/price-block.tsx
+msgid "Send a pre-order"
+msgstr "Залишити передзамовлення"
 
 #: frontend/src/app/[lang]/page.tsx
 msgid "Send a pre-order or call us: we will confirm availability and the price."
@@ -627,6 +699,10 @@ msgstr "Схожі сорти"
 #: frontend/src/components/layout/footer.tsx
 msgid "Site map"
 msgstr "Карта сайту"
+
+#: frontend/src/components/cart/cart-view.tsx
+msgid "Some items are not sold in this season. Remove them to place the order."
+msgstr "Деякі товари зараз не продаються. Видаліть їх, щоб оформити замовлення."
 
 #: frontend/src/components/cart/cart-view.tsx
 msgid "Some items are out of stock now. Remove them to place the order."
@@ -660,6 +736,10 @@ msgstr "Столові сорти винограду з фото, характе
 msgid "Taste"
 msgstr "Смак"
 
+#: frontend/src/components/variety/notify-form.tsx
+msgid "Tell me when it is back in stock"
+msgstr "Повідомити, коли з'явиться"
+
 #: frontend/src/app/[lang]/order/success/[number]/page.tsx
 msgid "Thank you for your order"
 msgstr "Дякуємо за замовлення"
@@ -683,6 +763,14 @@ msgstr "Замовлення оформлено. Відкриваємо підт
 #: frontend/src/app/[lang]/not-found.tsx
 msgid "The page you are looking for does not exist or has been moved."
 msgstr "Сторінка, яку ви шукаєте, не існує або була переміщена."
+
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "The sales season is open"
+msgstr "Сезон продажу відкрито"
+
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "The sales season opens soon"
+msgstr "Сезон продажу скоро відкриється"
 
 #: frontend/src/lib/form-schemas.ts
 msgid "This field is required."
@@ -716,6 +804,10 @@ msgstr "Спробувати ще раз"
 msgid "Try changing the search or the filters."
 msgstr "Спробуйте змінити пошук або фільтри."
 
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "until %(date)s"
+msgstr "до %(date)s"
+
 #: frontend/src/app/[lang]/page.tsx
 msgid "Use the catalog filters to find varieties for your region and taste."
 msgstr "Скористайтеся фільтрами каталогу, щоб знайти сорти для свого регіону й смаку."
@@ -743,6 +835,10 @@ msgstr "Каталог сортів"
 #: frontend/src/components/content/publications.tsx frontend/src/components/variety/variety-details.tsx
 msgid "Videos"
 msgstr "Відео"
+
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "View the offer"
+msgstr "Переглянути пропозицію"
 
 #: frontend/src/config/site.ts
 msgid "Vineyard"
@@ -796,6 +892,10 @@ msgstr "Ви переглянули всі фото."
 msgid "Your cart is empty."
 msgstr "Ваш кошик порожній."
 
+#: frontend/src/components/variety/notify-form.tsx
+msgid "Your email"
+msgstr "Ваш email"
+
 #: frontend/src/components/content/contact-form.tsx
 msgid "Your name"
 msgstr "Ваше ім'я"
@@ -816,8 +916,17 @@ msgstr "Збільшити"
 msgid "Zoom out"
 msgstr "Зменшити"
 
+#~ msgid "cutting"
+#~ msgstr "живець"
+
+#~ msgid "Grapes for sale"
+#~ msgstr "Виноград на продаж"
+
 #~ msgid "Ordering will be available soon"
 #~ msgstr "Замовлення незабаром буде доступне"
+
+#~ msgid "sapling"
+#~ msgstr "саджанець"
 
 #~ msgid "Sending messages will be available soon. Please call or email us for now."
 #~ msgstr "Надсилання повідомлень незабаром запрацює. Поки що телефонуйте або пишіть на email."

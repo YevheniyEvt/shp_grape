@@ -14,6 +14,7 @@ from apps.catalog import photo_import, pricelist
 from apps.catalog.models import VarietyPhoto
 from apps.catalog.tests.factories import VarietyFactory
 from apps.content.models import SiteSettings
+from apps.inventory.tests.factories import add_product
 
 pytestmark = pytest.mark.django_db
 
@@ -206,35 +207,29 @@ def test_admin_page_shows_errors(admin_client, variety):
 
 
 def _catalog():
-    VarietyFactory(
-        name_uk="Яблунька", cutting_price=Decimal(30), cutting_available=True, sapling_price=None
-    )
-    VarietyFactory(
-        name_uk="Агат",
-        cutting_price=Decimal(20),
-        cutting_available=False,
-        sapling_price=Decimal("1500.50"),
-        sapling_available=True,
-    )
-    VarietyFactory(
-        name_uk="Прихований", cutting_price=1, cutting_available=True, is_published=False
-    )
-    VarietyFactory(name_uk="Немає", cutting_price=1, cutting_available=False)
-    VarietyFactory(name_uk="Без ціни", cutting_price=None, cutting_available=True)
+    add_product(VarietyFactory(name_uk="Яблунька"), "cutting", 30, stock=5)
+    agat = VarietyFactory(name_uk="Агат")
+    add_product(agat, "cutting", 20)
+    add_product(agat, "sapling", "1500.50", stock=1)
+    add_product(agat, "grapes", 75, stock=10)
+    add_product(VarietyFactory(name_uk="Прихований", is_published=False), "cutting", 1, stock=1)
+    add_product(VarietyFactory(name_uk="Немає"), "cutting", 1)
+    add_product(VarietyFactory(name_uk="Не продається"), "cutting", 1, stock=1, is_active=False)
+    VarietyFactory(name_uk="Без товарів")
 
 
 def test_price_list_has_only_what_can_be_ordered():
     _catalog()
-    rows = [(row[0], row[3], row[4]) for row in pricelist.price_list_rows()]
+    rows = [row[:1] + row[3:] for row in pricelist.price_list_rows()]
     assert rows == [
-        ("Агат", None, Decimal("1500.50")),
-        ("Яблунька", Decimal(30), None),
+        ("Агат", None, Decimal("1500.50"), Decimal(75)),
+        ("Яблунька", Decimal(30), None, None),
     ]
 
 
 def test_price_list_xlsx(admin_client):
     _catalog()
-    VarietyFactory(name_uk="=1+1", cutting_price=1, cutting_available=True)
+    add_product(VarietyFactory(name_uk="=1+1"), "cutting", 1, stock=1)
     response = admin_client.get(reverse("admin:catalog_variety_price_list_xlsx"))
     sheet = load_workbook(io.BytesIO(response.content)).active
     assert sheet[1][0].value == "Сорт"
@@ -250,7 +245,8 @@ def test_price_list_pdf(admin_client):
 
 
 def test_long_price_list_takes_several_pages():
-    VarietyFactory.create_batch(80, cutting_price=10, cutting_available=True)
+    for variety in VarietyFactory.create_batch(80):
+        add_product(variety, "cutting", 10, stock=1)
     assert pricelist.price_list_pdf().count(b"/Type /Page\n") >= 2
 
 

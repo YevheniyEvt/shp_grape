@@ -9,16 +9,10 @@ from django.utils.translation import gettext_lazy as _
 from simple_history.models import HistoricalRecords
 
 from apps.core.models import TimeStampedModel
+from apps.inventory.models import ProductKind, Unit
 
 # The largest quantity of one item in an order (the frontend uses the same limit).
 MAX_ITEM_QUANTITY = 99
-
-
-class ProductKind(models.TextChoices):
-    """What is sold for a variety."""
-
-    CUTTING = "cutting", _("cutting")
-    SAPLING = "sapling", _("sapling")
 
 
 class ContactMethod(models.TextChoices):
@@ -51,7 +45,7 @@ class CustomerContactsMixin(models.Model):
 
 
 class Order(CustomerContactsMixin, TimeStampedModel):
-    """A customer's order of cuttings and saplings."""
+    """A customer's order of cuttings, saplings and grapes."""
 
     class Status(models.TextChoices):
         NEW = "new", _("new")
@@ -131,6 +125,7 @@ class OrderItem(models.Model):
     )
     variety_name = models.CharField(_("variety name"), max_length=200)
     kind = models.CharField(_("type"), max_length=16, choices=ProductKind.choices)
+    unit = models.CharField(_("unit"), max_length=8, choices=Unit.choices, default=Unit.PIECE)
     quantity = models.PositiveIntegerField(
         _("quantity"), validators=[MinValueValidator(1), MaxValueValidator(MAX_ITEM_QUANTITY)]
     )

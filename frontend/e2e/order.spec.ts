@@ -15,19 +15,20 @@ test("orders three items from the catalog", async ({ page }) => {
   }
   await expect(page.getByTestId("cart-count")).toHaveText("2");
 
-  // Two saplings from the variety page.
-  await page.goto("/catalog/rankovyi-ametyst");
+  // Two saplings from the variety page (the demo has 15, so the test can run many times;
+  // `just seed-reset` restores the stock).
+  await page.goto("/catalog/bilyi-tuman");
   // The price block, not the cards of similar varieties further down.
-  const offers = page.getByRole("radiogroup", { name: "Тип садивного матеріалу" }).locator("..");
+  const offers = page.getByRole("radiogroup", { name: "Тип товару" }).locator("..");
   await offers.getByRole("radio", { name: /Саджанець/ }).click();
   await offers.getByRole("button", { name: "Збільшити кількість" }).click();
   await offers.getByRole("button", { name: "У кошик" }).click();
   await expect(page.getByTestId("cart-count")).toHaveText("4");
 
-  // The cart lists three lines: 30 + 20 + 2 × 120 = 290 ₴.
+  // The cart lists three lines: 30 + 20 + 2 × 90 = 230 ₴.
   await page.goto("/cart");
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
-  await expect(page.getByTestId("cart-total")).toHaveText(/290/);
+  await expect(page.getByTestId("cart-total")).toHaveText(/230/);
   await page.getByRole("link", { name: "Оформити замовлення" }).click();
 
   // Checkout: name, phone (the mask adds +380) and the preferred contact.

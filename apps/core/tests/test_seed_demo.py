@@ -7,6 +7,7 @@ from django.core.management import call_command
 from apps.catalog import demo
 from apps.catalog.models import Variety
 from apps.core.services import ensure_superuser
+from apps.inventory.models import Product
 
 pytestmark = pytest.mark.django_db
 
@@ -39,14 +40,22 @@ def test_command_seeds_and_is_idempotent(tmp_path):
 
 def test_reset_recreates_demo_varieties(tmp_path):
     run(photos_dir=tmp_path)
-    Variety.objects.filter(slug="bilyi-tuman").update(cutting_available=False)
+    Product.objects.filter(variety__slug="bilyi-tuman").update(price=1)
 
     output = run("--reset", photos_dir=tmp_path)
 
-    assert "Deleted demo varieties: 5" in output
     assert "Deleted demo orders and requests: 8" in output
+    assert "Deleted demo varieties: 5" in output
+    assert "Deleted demo sales windows: 1" in output
     assert "Varieties created: 5" in output
-    assert Variety.objects.get(slug="bilyi-tuman").cutting_available is True
+    assert "Grape sales window created" in output
+    prices = Product.objects.filter(variety__slug="bilyi-tuman").values_list("price", flat=True)
+    assert 1 not in set(prices)
+    # The demo orders reserved and shipped their goods again.
+    rankovyi = Product.objects.get(variety__slug="rankovyi-ametyst", kind="cutting")
+    zoria = Product.objects.get(variety__slug="burshtynova-zoria", kind="cutting")
+    assert (rankovyi.on_hand, rankovyi.reserved) == (40, 5)
+    assert (zoria.on_hand, zoria.reserved) == (20, 0)
 
 
 def test_command_creates_superuser_from_environment(monkeypatch, tmp_path):

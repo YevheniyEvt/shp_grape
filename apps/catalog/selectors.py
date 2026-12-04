@@ -32,6 +32,7 @@ from apps.catalog.models import (
     Variety,
     VarietyPhoto,
 )
+from apps.inventory.selectors import active_products_prefetch
 
 # Minimal word similarity for a fuzzy (typo-tolerant) search match.
 SEARCH_SIMILARITY_THRESHOLD = 0.4
@@ -96,7 +97,7 @@ def variety_list() -> QuerySet[Variety]:
     return (
         published_varieties()
         .select_related("ripening", "berry_color")
-        .prefetch_related(card_photos_prefetch())
+        .prefetch_related(card_photos_prefetch(), active_products_prefetch())
         .annotate(display_name=localized("name"))
     )
 
@@ -106,7 +107,7 @@ def variety_detail_queryset() -> QuerySet[Variety]:
     return (
         published_varieties()
         .select_related(*DICTIONARY_MODELS)
-        .prefetch_related("photos", "videos")
+        .prefetch_related("photos", "videos", active_products_prefetch())
     )
 
 

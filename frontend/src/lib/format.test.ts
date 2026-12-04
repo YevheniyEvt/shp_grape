@@ -5,7 +5,6 @@ import {
   formatNumber,
   formatPrice,
   formatRange,
-  lowestPrice,
   pageNumber,
   plainText,
 } from "./format";
@@ -47,12 +46,6 @@ describe("format", () => {
     expect(formatRange(8, null, "en")).toBe("8");
     expect(formatRange(undefined, 9, "en")).toBe("9");
     expect(formatRange(null, null, "en")).toBeNull();
-  });
-
-  it("finds the lowest known price", () => {
-    expect(lowestPrice([120, 30])).toBe(30);
-    expect(lowestPrice([null, 90])).toBe(90);
-    expect(lowestPrice([null, undefined])).toBeNull();
   });
 });
 

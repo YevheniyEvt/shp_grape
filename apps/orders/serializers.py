@@ -5,7 +5,8 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.catalog.serializers import PhotoSerializer
-from apps.orders.models import MAX_ITEM_QUANTITY, ContactMessage, Order, PreOrder, ProductKind
+from apps.inventory.models import ProductKind, Unit
+from apps.orders.models import MAX_ITEM_QUANTITY, ContactMessage, Order, PreOrder
 from apps.orders.phones import normalize_phone
 from apps.orders.selectors import CartItem, CartLine, Problem
 
@@ -76,14 +77,16 @@ class CartValidateRequestSerializer(serializers.Serializer):
 
 
 class CartLineSerializer(serializers.Serializer):
-    """A cart item with the current data of its variety."""
+    """A cart item with the current data of its variety and product."""
 
     variety = serializers.CharField(source="item.slug")
     kind = serializers.CharField(source="item.kind")
     quantity = serializers.IntegerField(source="item.quantity")
     name = serializers.SerializerMethodField()
     price = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
+    unit = serializers.ChoiceField(choices=Unit.choices)
     available = serializers.BooleanField()
+    stock = serializers.IntegerField(help_text="How many can be ordered now.")
     problem = serializers.ChoiceField(choices=[p.value for p in Problem], allow_null=True)
     photo = serializers.SerializerMethodField()
 

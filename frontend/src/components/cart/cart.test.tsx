@@ -56,6 +56,7 @@ const ok = (item: CartItem, overrides: Partial<CheckedLine> = {}): CheckedLine =
   name: item.name,
   price: item.price,
   available: true,
+  stock: 50,
   problem: null,
   photo: null,
   ...overrides,
@@ -104,7 +105,7 @@ describe("cart store and header", () => {
     ]);
     const [title, options] = toastSuccess.mock.calls[0];
     expect(title).toBe("Added to cart");
-    expect(options.description).toBe("Рубін — sapling × 3");
+    expect(options.description).toBe("Рубін — sapling × 3 pcs");
     options.action.onClick();
     expect(push).toHaveBeenCalledWith("/cart");
   });
@@ -192,6 +193,29 @@ describe("CartView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Remove Сапфір" }));
     expect(screen.getByRole("link", { name: /Checkout/ })).toBeInTheDocument();
+  });
+
+  it("lowers quantities to the stock and blocks items out of season", async () => {
+    const grapes: CartItem = { ...rubin, slug: "agat", name: "Агат", kind: "grapes", price: 80 };
+    await loadCart([{ ...rubin, quantity: 5 }, grapes]);
+    checkCart.mockResolvedValue({
+      items: [
+        ok({ ...rubin, quantity: 5 }, { stock: 3, problem: "insufficient_stock" }),
+        ok(grapes, { available: false, stock: 0, problem: "out_of_season" }),
+      ],
+      total: 90,
+      has_problems: true,
+    });
+    render(wrap(<CartView />));
+
+    const notices = await screen.findByTestId("cart-notices");
+    expect(notices).toHaveTextContent("Fewer of some items are left than you wanted.");
+    expect(notices).toHaveTextContent("Some items are not sold in this season.");
+    expect(screen.getByText("Only 3 pcs left")).toBeInTheDocument();
+    expect(screen.getByText("Not sold in this season")).toBeInTheDocument();
+    expect(screen.getByText(/Grapes · 80 ₴ per kg/)).toBeInTheDocument();
+    expect(plain(screen.getByTestId("cart-total").textContent)).toBe("90 ₴");
+    expect(screen.getByRole("button", { name: "Checkout" })).toBeDisabled();
   });
 
   it("keeps the cart when the check fails", async () => {

@@ -2,7 +2,7 @@ import { ChevronRightIcon, EyeIcon, StarIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { isInStock, StockBadge, VarietyCard } from "@/components/catalog/variety-card";
+import { StockBadge, VarietyCard } from "@/components/catalog/variety-card";
 import { JsonLd } from "@/components/common/json-ld";
 import { RichText } from "@/components/common/rich-text";
 import { YouTubeVideos } from "@/components/media/youtube-videos";
@@ -13,6 +13,7 @@ import { localizePath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
 import { getVariety } from "@/lib/api/catalog";
 import { plainText } from "@/lib/format";
+import { isInStock } from "@/lib/products";
 
 import { buildCharacteristics, CharacteristicsTable } from "./characteristics";
 import { PriceBlock } from "./price-block";
@@ -40,6 +41,7 @@ export async function VarietyDetails({ params }: { params: Promise<{ slug: strin
           varietyProduct(variety, url, plainText(variety.description, 300), {
             cutting: t("Cutting"),
             sapling: t("Sapling"),
+            grapes: t("Grapes"),
           }),
           breadcrumbs([
             [t("Home"), absolute("/")],
@@ -82,7 +84,7 @@ export async function VarietyDetails({ params }: { params: Promise<{ slug: strin
                 </Badge>
               )}
               {variety.ripening && <Badge variant="secondary">{variety.ripening.name}</Badge>}
-              <StockBadge inStock={isInStock(variety)} t={t} />
+              <StockBadge inStock={isInStock(variety.products)} t={t} />
             </div>
             <h1 className="text-3xl font-semibold sm:text-4xl">{variety.name}</h1>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -104,18 +106,7 @@ export async function VarietyDetails({ params }: { params: Promise<{ slug: strin
               name: variety.name ?? "",
               image: variety.main_photo?.thumb ?? null,
             }}
-            offers={[
-              {
-                kind: "cutting",
-                price: variety.cutting_price ?? null,
-                available: Boolean(variety.cutting_available),
-              },
-              {
-                kind: "sapling",
-                price: variety.sapling_price ?? null,
-                available: Boolean(variety.sapling_available),
-              },
-            ]}
+            offers={variety.products ?? []}
           />
 
           <section

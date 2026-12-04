@@ -1,7 +1,6 @@
 """Fixtures of the orders tests."""
 
 from collections.abc import Iterator
-from decimal import Decimal
 
 import pytest
 from django.core.cache import cache
@@ -9,6 +8,7 @@ from django.core.cache import cache
 from apps.catalog.models import Variety
 from apps.catalog.tests.factories import VarietyFactory
 from apps.content.models import SiteSettings
+from apps.inventory.tests.factories import add_product
 
 OWNER_EMAIL = "owner@example.com"
 
@@ -31,27 +31,16 @@ def owner_email(db) -> str:
 
 @pytest.fixture
 def variety(db) -> Variety:
-    """A variety with both cuttings and saplings in stock."""
-    return VarietyFactory(
-        slug="rubin",
-        name_uk="Рубін",
-        name_en="Ruby",
-        cutting_price=Decimal("30.00"),
-        cutting_available=True,
-        sapling_price=Decimal("120.00"),
-        sapling_available=True,
-    )
+    """A variety with both cuttings and saplings in stock (20 of each)."""
+    variety = VarietyFactory(slug="rubin", name_uk="Рубін", name_en="Ruby")
+    add_product(variety, "cutting", "30.00", stock=20)
+    add_product(variety, "sapling", "120.00", stock=20)
+    return variety
 
 
 @pytest.fixture
 def sold_out(db) -> Variety:
-    """A variety with a price but nothing in stock."""
-    return VarietyFactory(
-        slug="sapfir",
-        name_uk="Сапфір",
-        name_en="Sapphire",
-        cutting_price=Decimal("40.00"),
-        cutting_available=False,
-        sapling_price=None,
-        sapling_available=True,
-    )
+    """A variety with cuttings that have a price but no stock, and no saplings at all."""
+    variety = VarietyFactory(slug="sapfir", name_uk="Сапфір", name_en="Sapphire")
+    add_product(variety, "cutting", "40.00")
+    return variety

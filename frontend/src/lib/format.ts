@@ -38,12 +38,6 @@ export function formatRange(min: Num, max: Num, locale: Locale): string | null {
   return null;
 }
 
-/** Lowest known price of a variety (cutting or sapling), for the "from" label. */
-export function lowestPrice(prices: Num[]): number | null {
-  const known = prices.filter(isNumber);
-  return known.length ? Math.min(...known) : null;
-}
-
 /** Text of an HTML fragment, collapsed and cut to `limit` characters (for meta descriptions). */
 export function plainText(html: string | null | undefined, limit: number): string {
   const text = (html ?? "")

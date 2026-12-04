@@ -64,12 +64,17 @@ describe("parseCatalogQuery", () => {
 describe("toSearchParams / catalogHref", () => {
   it("round-trips through the URL in a canonical order", () => {
     const url =
-      "page=2&ordering=name&in_stock=true&frost_min=-20&taste=muskatnyi&ripening=piznii&ripening=rannii&search=a&letter=Б";
+      "page=2&ordering=name&in_stock=true&kind=grapes&frost_min=-20&taste=muskatnyi&ripening=piznii&ripening=rannii&search=a&letter=Б";
     const query = parseCatalogQuery(Object.fromEntries(groupParams(url)));
 
     expect(toSearchParams(query).toString()).toBe(
-      "letter=%D0%91&search=a&ripening=piznii&ripening=rannii&taste=muskatnyi&frost_min=-20&in_stock=true&ordering=name&page=2",
+      "letter=%D0%91&search=a&ripening=piznii&ripening=rannii&taste=muskatnyi&frost_min=-20&kind=grapes&in_stock=true&ordering=name&page=2",
     );
+  });
+
+  it("ignores an unknown product kind", () => {
+    expect(parseCatalogQuery({ kind: "wine" }).kind).toBeUndefined();
+    expect(countActiveFilters(parseCatalogQuery({ kind: "grapes" }))).toBe(1);
   });
 
   it("omits defaults and the question mark", () => {

@@ -1,4 +1,4 @@
-"""Fill the database with demo data: varieties, content, orders and an admin."""
+"""Fill the database with demo data: varieties with stock, content, orders and an admin."""
 
 import os
 from pathlib import Path
@@ -8,6 +8,7 @@ from django.core.management.base import BaseCommand, CommandParser
 from apps.catalog import demo as catalog_demo
 from apps.content import demo as content_demo
 from apps.core.services import ensure_manager, ensure_superuser
+from apps.inventory import demo as inventory_demo
 from apps.orders import demo as orders_demo
 
 
@@ -33,11 +34,15 @@ class Command(BaseCommand):
 
     def handle(self, *args, reset: bool, photos_dir: Path, **options) -> None:
         if reset:
+            # Orders first: they give their reserves back before the products go.
+            self.stdout.write(
+                f"Deleted demo orders and requests: {orders_demo.delete_demo_orders()}"
+            )
             deleted = catalog_demo.delete_demo_varieties()
             self.stdout.write(f"Deleted demo varieties: {deleted}")
             self.stdout.write(f"Deleted demo content objects: {content_demo.delete_demo_content()}")
             self.stdout.write(
-                f"Deleted demo orders and requests: {orders_demo.delete_demo_orders()}"
+                f"Deleted demo sales windows: {inventory_demo.delete_demo_sales_windows()}"
             )
 
         report = catalog_demo.seed_varieties(photos_dir)
@@ -47,6 +52,8 @@ class Command(BaseCommand):
                 f"already present: {len(report.skipped)}"
             )
         )
+        if inventory_demo.seed_sales_windows():
+            self.stdout.write(self.style.SUCCESS("Grape sales window created"))
         content = content_demo.seed_content()
         self.stdout.write(self.style.SUCCESS(f"Content objects created: {len(content.created)}"))
         orders = orders_demo.seed_orders()

@@ -65,6 +65,14 @@ export function contactSchema(t: T) {
   });
 }
 
+export function notifySchema(t: T) {
+  return z.object({
+    email: z.email({ error: t("Enter a valid email address.") }),
+    website: z.string(),
+  });
+}
+
 export type CheckoutValues = z.infer<ReturnType<typeof checkoutSchema>>;
 export type PreorderValues = z.infer<ReturnType<typeof preorderSchema>>;
 export type ContactValues = z.infer<ReturnType<typeof contactSchema>>;
+export type NotifyValues = z.infer<ReturnType<typeof notifySchema>>;

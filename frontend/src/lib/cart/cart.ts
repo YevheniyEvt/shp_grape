@@ -3,7 +3,9 @@
  * The Zustand store (`store.ts`) only wires these functions to state, so they are easy to test.
  */
 
-export type ProductKind = "cutting" | "sapling";
+import type { ProductKind } from "@/lib/products";
+
+export type { ProductKind };
 
 /** The largest quantity of one item (the API has the same limit). */
 export const MAX_QUANTITY = 99;
@@ -18,7 +20,8 @@ export type CartItem = {
   image: string | null;
 };
 
-export type Problem = "not_found" | "unavailable" | "price_changed";
+export type Problem =
+  "not_found" | "unavailable" | "out_of_season" | "insufficient_stock" | "price_changed";
 
 /** A cart item as `POST /api/cart/validate/` returns it. */
 export type CheckedLine = {
@@ -28,6 +31,8 @@ export type CheckedLine = {
   name: string | null;
   price: number | null;
   available: boolean;
+  /** How many can be ordered now. */
+  stock: number;
   problem: Problem | null;
   photo: { thumb: string } | null;
 };
@@ -83,7 +88,8 @@ export function cartTotal(items: CartItem[]): number {
  * Update cart items with the server check: current names, photos and prices.
  *
  * Items the server no longer knows are dropped; unavailable ones are kept, so the customer
- * sees what is missing. Returns the new items and the problems keyed by `itemKey`.
+ * sees what is missing; a quantity above the stock is lowered to what is left. Returns the new
+ * items and the problems keyed by `itemKey`.
  */
 export function applyCheck(
   items: CartItem[],
@@ -105,6 +111,7 @@ export function applyCheck(
       name: line.name ?? item.name,
       price: line.price ?? item.price,
       image: line.photo?.thumb ?? item.image,
+      ...(line.problem === "insufficient_stock" && { quantity: clampQuantity(line.stock) }),
     });
   }
   return { items: updated, problems };

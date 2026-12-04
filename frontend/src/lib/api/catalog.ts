@@ -21,6 +21,7 @@ export type RandomPhoto = Schemas["RandomPhoto"];
 export type FilterOptions = Schemas["FilterOptions"];
 export type Dictionary = Schemas["Dictionary"];
 export type Video = Schemas["Video"];
+export type SalesWindow = Schemas["SalesWindow"];
 
 const EMPTY_PAGE: VarietyPage = { count: 0, next: null, previous: null, results: [] };
 
@@ -83,4 +84,13 @@ export async function getRandomPhotos(locale: Locale, limit: number): Promise<Ra
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
   return apiFetch<RandomPhoto[]>(`/api/catalog/photos/random/?limit=${limit}`, { locale });
+}
+
+/** Sales windows that are open or still ahead (the season banner); `is_open` is computed today. */
+export async function getSalesWindows(locale: Locale): Promise<SalesWindow[]> {
+  "use cache";
+  // A window opens or closes at midnight: an hour of delay is fine for a banner.
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+  return apiFetch<SalesWindow[]>("/api/catalog/sales-windows/", { locale });
 }

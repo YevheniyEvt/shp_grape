@@ -64,6 +64,8 @@ describe("catalogIndexing", () => {
     [{ search: "рубін" }, false, ""],
     [{ ordering: "-views_count" }, false, ""],
     [{ in_stock: "true" }, false, ""],
+    [{ kind: "grapes" }, true, "kind=grapes"],
+    [{ kind: "grapes", ripening: "rannii" }, false, ""],
     [{ bunch_weight_min: "0.5" }, false, ""],
   ])("%j → index %s", (params, index, search) => {
     expect(catalogIndexing(parseCatalogQuery(params))).toEqual({ index, search });

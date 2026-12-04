@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { makePhoto, makeVarietyDetail, t } from "@/components/catalog/test-utils";
+import { makeOffer, makePhoto, makeVarietyDetail, t } from "@/components/catalog/test-utils";
 import { I18nProvider } from "@/i18n/client";
 import { clampQuantity } from "@/lib/cart/cart";
 
@@ -16,6 +16,11 @@ const product = { slug: "rubin", name: "Рубін", image: null };
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const registerView = vi.fn();
+const sendNotifyRequest = vi.fn().mockResolvedValue(null);
+vi.mock("@/lib/api/orders", () => ({
+  sendNotifyRequest: (...args: unknown[]) => sendNotifyRequest(...args),
+}));
+
 vi.mock("@/lib/api/views", () => ({ registerView: (slug: string) => registerView(slug) }));
 
 function wrap(children: ReactNode) {
@@ -88,21 +93,21 @@ describe("PriceBlock", () => {
     expect(clampQuantity(Number.NaN)).toBe(1);
   });
 
-  it("selects an available offer and multiplies the price", () => {
+  it("selects an orderable product and caps the quantity at the stock", () => {
     render(
       wrap(
         <PriceBlock
           product={product}
           offers={[
-            { kind: "cutting", price: 30, available: false },
-            { kind: "sapling", price: 120, available: true },
+            makeOffer({ orderable: false, reason: "out_of_stock" }),
+            makeOffer({ kind: "sapling", price: 120, available: 5, stock_left: 5 }),
           ]}
         />,
       ),
     );
 
-    expect(screen.getByRole("radio", { name: /Cutting/ })).toBeDisabled();
     expect(screen.getByRole("radio", { name: /Sapling/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: /Sapling/ })).toHaveTextContent("5 pcs left");
 
     fireEvent.click(screen.getByRole("button", { name: "Increase quantity" }));
     fireEvent.click(screen.getByRole("button", { name: "Increase quantity" }));
@@ -110,25 +115,82 @@ describe("PriceBlock", () => {
     expect(plain(screen.getByTestId("total").textContent)).toBe("360 ₴");
 
     fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "1000" } });
-    expect(screen.getByRole("spinbutton")).toHaveValue(99);
+    expect(screen.getByRole("spinbutton")).toHaveValue(5);
+    expect(screen.getByRole("button", { name: "Increase quantity" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Decrease quantity" }));
-    expect(screen.getByRole("spinbutton")).toHaveValue(98);
+    expect(screen.getByRole("spinbutton")).toHaveValue(4);
   });
 
-  it("explains when nothing can be ordered", () => {
+  it("offers a back-in-stock email for a product out of stock", async () => {
     render(
       wrap(
         <PriceBlock
           product={product}
-          offers={[
-            { kind: "cutting", price: 30, available: false },
-            { kind: "sapling", price: null, available: true },
-          ]}
+          offers={[makeOffer({ kind: "sapling", orderable: false, reason: "out_of_stock" })]}
         />,
       ),
     );
-    expect(screen.getByText("This variety is not available now.")).toBeInTheDocument();
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Tell me when it is back in stock"), {
+      target: { value: "buyer@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Notify me" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("back in stock");
+    expect(sendNotifyRequest).toHaveBeenCalledWith(
+      { email: "buyer@example.com", website: "", variety: "rubin", kind: "sapling" },
+      "uk",
+    );
+  });
+
+  it("shows the server error of the back-in-stock form", async () => {
+    sendNotifyRequest.mockResolvedValueOnce({
+      kind: "validation",
+      fields: { email: "Bad address." },
+    });
+    render(
+      wrap(
+        <PriceBlock
+          product={product}
+          offers={[makeOffer({ orderable: false, reason: "out_of_stock" })]}
+        />,
+      ),
+    );
+    fireEvent.change(screen.getByLabelText("Tell me when it is back in stock"), {
+      target: { value: "buyer@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Notify me" }));
+    expect(await screen.findByText("Bad address.")).toBeInTheDocument();
+  });
+
+  it("sells grapes by the kilogram and explains the season", () => {
+    const { unmount } = render(
+      wrap(<PriceBlock product={product} offers={[makeOffer({ kind: "grapes", price: 85 })]} />),
+    );
+    expect(screen.getByRole("radio", { name: /Grapes/ })).toHaveTextContent("per kg");
+    expect(screen.getByText("kg")).toBeInTheDocument();
+    unmount();
+
+    render(
+      wrap(
+        <PriceBlock
+          product={product}
+          offers={[makeOffer({ kind: "grapes", orderable: false, reason: "out_of_season" })]}
+        />,
+      ),
+    );
+    expect(screen.getByRole("radio", { name: /Grapes/ })).toHaveTextContent("not in season");
+    expect(screen.getByRole("link", { name: "Send a pre-order" })).toHaveAttribute(
+      "href",
+      "/preorder",
+    );
+  });
+
+  it("explains when nothing is sold", () => {
+    render(wrap(<PriceBlock product={product} offers={[]} />));
+    expect(screen.getByText("This variety is not available now.")).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
   });
 });
 

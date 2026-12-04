@@ -48,8 +48,8 @@ export function pageAlternates(
 }
 
 /**
- * Catalog pages search engines should index: the plain list, a letter, or one value of one
- * reference list (each with pagination). Search, ranges, sorting, "in stock" and combinations
+ * Catalog pages search engines should index: the plain list, a letter, one product kind (the
+ * grapes for sale) or one value of one reference list (each with pagination). Search, ranges, sorting, "in stock" and combinations
  * get `noindex` and point their canonical URL to the plain catalog.
  */
 export function catalogIndexing(query: CatalogQuery): { index: boolean; search: string } {
@@ -57,7 +57,7 @@ export function catalogIndexing(query: CatalogQuery): { index: boolean; search: 
   const hasRange = RANGE_FILTERS.some(
     (name) => query.ranges[name].min !== undefined || query.ranges[name].max !== undefined,
   );
-  const narrowing = (query.letter ? 1 : 0) + dictionaryValues.length;
+  const narrowing = (query.letter ? 1 : 0) + (query.kind ? 1 : 0) + dictionaryValues.length;
   const index = !query.search && !query.ordering && !query.inStock && !hasRange && narrowing <= 1;
   if (!index) return { index, search: "" };
   return { index, search: toSearchParams(query).toString() };

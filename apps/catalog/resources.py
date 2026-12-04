@@ -15,7 +15,6 @@ from apps.catalog.selectors import DICTIONARY_MODELS
 from apps.core.imports import TableResource
 from apps.core.revalidation import CATALOG
 
-PRICE_COLUMNS = ("cutting_price", "cutting_available", "sapling_price", "sapling_available")
 # Rows of the template that get drop-down lists.
 TEMPLATE_ROWS = 1000
 
@@ -42,7 +41,6 @@ class VarietyResource(TableResource):
             *DICTIONARY_MODELS,
             *(f"{name}_{bound}" for name in VARIETY_RANGES for bound in ("min", "max")),
             "frost_resistance",
-            *PRICE_COLUMNS,
             "is_featured",
             "is_published",
             "description_uk",
@@ -58,23 +56,6 @@ class VarietyResource(TableResource):
     def before_save_instance(self, instance: Variety, row: Any, **kwargs: Any) -> None:
         super().before_save_instance(instance, row, **kwargs)
         instance.update_first_letters()
-
-
-class PriceResource(TableResource):
-    """
-    Prices and availability of existing varieties.
-
-    Separate from the characteristics: stage 10 moves prices to products.
-    """
-
-    allow_create = False
-    readonly_columns = ("name_uk",)
-    revalidate_tag = CATALOG
-
-    class Meta(TableResource.Meta):
-        model = Variety
-        name = gettext_lazy("Prices and availability")
-        fields = ("slug", "name_uk", *PRICE_COLUMNS)
 
 
 def import_template() -> bytes:

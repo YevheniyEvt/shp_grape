@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ variety_name }} ({{ kind }}) is back in stock.{% endblocktranslate %}
+
+{% translate "Order it on the site" %}: {{ url }}
+
+{% translate "You asked us to tell you when it is available. We send this message only once." %}
+{% endautoescape %}

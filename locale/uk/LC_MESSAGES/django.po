@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shp_grape\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 19:31+0200\n"
+"POT-Creation-Date: 2026-12-04 21:07+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,7 +15,10 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
+"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
+"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
+"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
 
 msgid "varieties"
 msgstr "сорти"
@@ -23,8 +26,7 @@ msgstr "сорти"
 msgid "Add photos"
 msgstr "Додати фото"
 
-msgid ""
-"Select several files at once; they are added after the existing photos."
+msgid "Select several files at once; they are added after the existing photos."
 msgstr "Виберіть одразу кілька файлів — їх буде додано після наявних фото."
 
 msgid "ZIP archive"
@@ -55,9 +57,6 @@ msgstr "Інструменти імпорту"
 msgid "Characteristics"
 msgstr "Характеристики"
 
-msgid "Prices and availability"
-msgstr "Ціни й наявність"
-
 msgid "Description"
 msgstr "Опис"
 
@@ -69,6 +68,9 @@ msgstr "Статистика"
 
 msgid "photo"
 msgstr "фото"
+
+msgid "products"
+msgstr "товари"
 
 msgid "Download PDF"
 msgstr "Завантажити PDF"
@@ -189,6 +191,12 @@ msgstr "морозостійкість до"
 msgid "in stock"
 msgstr "у наявності"
 
+msgid "product type"
+msgstr "тип товару"
+
+msgid "Varieties that sell this type, e.g. `grapes`."
+msgstr "Сорти, які продають цей тип, напр. `grapes`."
+
 msgid "featured"
 msgstr "рекомендований"
 
@@ -209,9 +217,6 @@ msgstr "консистенції м'якоті"
 
 msgid "tastes"
 msgstr "смаки"
-
-msgid "In UAH."
-msgstr "У гривнях."
 
 msgid "alternative names"
 msgstr "інші назви"
@@ -254,18 +259,6 @@ msgstr "Найнижча температура, яку витримує лоз�
 
 msgid "description"
 msgstr "опис"
-
-msgid "cutting price"
-msgstr "ціна живця"
-
-msgid "cuttings available"
-msgstr "живці в наявності"
-
-msgid "sapling price"
-msgstr "ціна саджанця"
-
-msgid "saplings available"
-msgstr "саджанці в наявності"
 
 msgid "Shown on the home page."
 msgstr "Показується на головній сторінці."
@@ -366,6 +359,9 @@ msgstr "Живець, грн"
 
 msgid "Sapling, UAH"
 msgstr "Саджанець, грн"
+
+msgid "Grapes, UAH/kg"
+msgstr "Виноград, грн/кг"
 
 #, python-format
 msgid "Price list, %(date)s"
@@ -474,8 +470,8 @@ msgid ""
 "A wide photo (at least 1920 px) shown softly behind the pages. Leave empty "
 "to use the built-in grape illustration."
 msgstr ""
-"Широке фото (щонайменше 1920 px), яке м'яко просвічує за сторінками. Залиште"
-" порожнім, щоб використати вбудовану ілюстрацію винограду."
+"Широке фото (щонайменше 1920 px), яке м'яко просвічує за сторінками. Залиште "
+"порожнім, щоб використати вбудовану ілюстрацію винограду."
 
 msgid "site settings"
 msgstr "налаштування сайту"
@@ -580,6 +576,21 @@ msgstr "Смаки"
 msgid "Growth vigour"
 msgstr "Сила росту"
 
+msgid "Inventory"
+msgstr "Облік"
+
+msgid "Products and stock"
+msgstr "Товари й залишки"
+
+msgid "Stock journal"
+msgstr "Журнал залишків"
+
+msgid "Sales windows"
+msgstr "Вікна продажу"
+
+msgid "Back-in-stock requests"
+msgstr "Очікують надходження"
+
 msgid "Albums"
 msgstr "Альбоми"
 
@@ -638,6 +649,15 @@ msgstr "Сума"
 
 msgid "Ordered, pcs"
 msgstr "Замовлено, шт."
+
+msgid "Product"
+msgstr "Товар"
+
+msgid "Free"
+msgstr "Вільно"
+
+msgid "Reserved"
+msgstr "У резерві"
 
 msgid "Views"
 msgstr "Перегляди"
@@ -719,8 +739,7 @@ msgid "Add row"
 msgstr "Додати рядок"
 
 msgid "After you’ve created a user, you’ll be able to edit more user options."
-msgstr ""
-"Після створення користувача можна буде змінити інші його налаштування."
+msgstr "Після створення користувача можна буде змінити інші його налаштування."
 
 msgid "All applications"
 msgstr "Усі розділи"
@@ -920,6 +939,297 @@ msgstr[1] "записи"
 msgstr[2] "записів"
 msgstr[3] "запису"
 
+msgid "free"
+msgstr "вільно"
+
+msgid "stock"
+msgstr "залишок"
+
+msgid "running low"
+msgstr "закінчується"
+
+msgid "out of stock"
+msgstr "немає в наявності"
+
+msgid "Receipt: goods arrived"
+msgstr "Надходження: товар прибув"
+
+msgid "Write-off: goods lost or spoiled"
+msgstr "Списання: товар втрачено чи зіпсовано"
+
+msgid "Stocktaking: set the counted quantity"
+msgstr "Інвентаризація: вказати фактичну кількість"
+
+msgid "operation"
+msgstr "операція"
+
+msgid "quantity"
+msgstr "кількість"
+
+msgid "comment"
+msgstr "коментар"
+
+msgid "The quantity must be positive."
+msgstr "Кількість має бути додатною."
+
+msgid "Table"
+msgstr "Таблиця"
+
+msgid ""
+"Download the stock table, fill “receive” (goods arrived) or “count” "
+"(stocktaking), change prices if needed and upload it."
+msgstr ""
+"Завантажте таблицю залишків, заповніть «receive» (надійшло) або «count» "
+"(інвентаризація), за потреби змініть ціни й надішліть її сюди."
+
+msgid "Only check the table"
+msgstr "Лише перевірити таблицю"
+
+msgid "Shows what would change. Untick and choose the file again to apply it."
+msgstr ""
+"Покаже, що зміниться. Щоб застосувати, зніміть позначку й виберіть файл ще "
+"раз."
+
+msgid "Change stock"
+msgstr "Змінити залишок"
+
+msgid "The stock is updated."
+msgstr "Залишок оновлено."
+
+#, python-format
+msgid "Change stock: %(product)s"
+msgstr "Змінити залишок: %(product)s"
+
+msgid "Download the stock table"
+msgstr "Завантажити таблицю залишків"
+
+msgid "Upload the stock table"
+msgstr "Надіслати таблицю залишків"
+
+msgid "Nothing was changed: fix the errors and try again."
+msgstr "Нічого не змінено: виправте помилки й спробуйте ще раз."
+
+#, python-format
+msgid "%d change can be applied."
+msgid_plural "%d changes can be applied."
+msgstr[0] "Можна застосувати %d зміну."
+msgstr[1] "Можна застосувати %d зміни."
+msgstr[2] "Можна застосувати %d змін."
+msgstr[3] "Можна застосувати %d змін."
+
+#, python-format
+msgid "%d change applied."
+msgid_plural "%d changes applied."
+msgstr[0] "Застосовано %d зміну."
+msgstr[1] "Застосовано %d зміни."
+msgstr[2] "Застосовано %d змін."
+msgstr[3] "Застосовано %d змін."
+
+#, python-format
+msgid "%(variety)s is back in stock"
+msgstr "%(variety)s знову в наявності"
+
+msgid "cutting"
+msgstr "живець"
+
+msgid "sapling"
+msgstr "саджанець"
+
+msgid "grapes"
+msgstr "виноград"
+
+msgid "pcs"
+msgstr "шт."
+
+msgid "kg"
+msgstr "кг"
+
+msgid "type"
+msgstr "тип"
+
+msgid "price, UAH"
+msgstr "ціна, грн"
+
+msgid "Per piece, or per kilogram for grapes."
+msgstr "За штуку, для винограду — за кілограм."
+
+msgid "on sale"
+msgstr "у продажу"
+
+msgid "Inactive products are not shown on the site."
+msgstr "Товари не в продажу не показуються на сайті."
+
+msgid "on hand"
+msgstr "на складі"
+
+msgid "Physically in stock."
+msgstr "Фізично є на складі."
+
+msgid "reserved"
+msgstr "у резерві"
+
+msgid "Promised to placed orders."
+msgstr "Відкладено під оформлені замовлення."
+
+msgid "low stock threshold"
+msgstr "поріг «закінчується»"
+
+msgid "At or below this number the site shows \"N left\" and the admin warns."
+msgstr ""
+"Коли вільно стільки або менше, сайт пише «залишилось N», а адмінка "
+"попереджає."
+
+msgid "product"
+msgstr "товар"
+
+msgid "receipt"
+msgstr "надходження"
+
+msgid "reserve"
+msgstr "резерв"
+
+msgid "release of a reserve"
+msgstr "зняття резерву"
+
+msgid "shipment"
+msgstr "відвантаження"
+
+msgid "return"
+msgstr "повернення"
+
+msgid "write-off"
+msgstr "списання"
+
+msgid "stocktaking"
+msgstr "інвентаризація"
+
+msgid "on hand change"
+msgstr "зміна на складі"
+
+msgid "reserved change"
+msgstr "зміна резерву"
+
+msgid "user"
+msgstr "користувач"
+
+msgid "stock movement"
+msgstr "рух залишку"
+
+msgid "stock movements"
+msgstr "рух залишків"
+
+msgid "opens on"
+msgstr "відкривається"
+
+msgid "closes on"
+msgstr "закривається"
+
+msgid "The last day of sales."
+msgstr "Останній день продажу."
+
+msgid "banner text"
+msgstr "текст банера"
+
+msgid "Shown on the site while the window is open or upcoming."
+msgstr "Показується на сайті, поки вікно відкрите або ще попереду."
+
+msgid "sales window"
+msgstr "вікно продажу"
+
+msgid "sales windows"
+msgstr "вікна продажу"
+
+msgid "The window cannot close before it opens."
+msgstr "Вікно не може закритися раніше, ніж відкриється."
+
+msgid "language"
+msgstr "мова"
+
+msgid "notified at"
+msgstr "повідомлено"
+
+msgid "back-in-stock request"
+msgstr "запит «повідомити про надходження»"
+
+msgid "back-in-stock requests"
+msgstr "запити «повідомити про надходження»"
+
+#, python-format
+msgid "Not enough %(product)s on hand."
+msgstr "Недостатньо на складі: %(product)s."
+
+#, python-format
+msgid "%(product)s has no such reserve."
+msgstr "%(product)s: такого резерву немає."
+
+#, python-format
+msgid "Only %(count)d of %(product)s can be reserved."
+msgstr "Можна зарезервувати лише %(count)d: %(product)s."
+
+#, python-format
+msgid "Only %(count)d of %(product)s is free to write off."
+msgstr "Для списання вільно лише %(count)d: %(product)s."
+
+#, python-format
+msgid "%(reserved)d of %(product)s are reserved for orders: cancel them first."
+msgstr ""
+"%(reserved)d од. (%(product)s) зарезервовано під замовлення: спершу скасуйте "
+"їх."
+
+msgid "Upload an XLSX or CSV file."
+msgstr "Надішліть файл XLSX або CSV."
+
+#, python-format
+msgid "The file must have the columns: %(names)s."
+msgstr "У файлі мають бути колонки: %(names)s."
+
+#, python-format
+msgid "The file may have at most %(count)d rows."
+msgstr "У файлі може бути не більше %(count)d рядків."
+
+#, python-format
+msgid "Unknown type “%(value)s”. Allowed: %(allowed)s."
+msgstr "Невідомий тип «%(value)s». Можна: %(allowed)s."
+
+msgid "The product is repeated in the file."
+msgstr "Товар повторюється у файлі."
+
+msgid "Fill either “receive” or “count”, not both."
+msgstr "Заповніть «receive» або «count», не обидва."
+
+msgid "“receive” must be positive."
+msgstr "«receive» має бути додатним."
+
+msgid "“count” cannot be negative."
+msgstr "«count» не може бути від'ємним."
+
+msgid "A new product needs a price."
+msgstr "Для нового товару потрібна ціна."
+
+msgid "Import from a file"
+msgstr "Імпорт з файлу"
+
+msgid "Stock"
+msgstr "Залишки"
+
+#, python-format
+msgid "%(variety_name)s (%(kind)s) is back in stock."
+msgstr "%(variety_name)s (%(kind)s) знову в наявності."
+
+msgid "Order it on the site"
+msgstr "Замовити на сайті"
+
+msgid ""
+"You asked us to tell you when it is available. We send this message only "
+"once."
+msgstr ""
+"Ви просили повідомити, коли товар з'явиться. Цей лист надсилаємо лише один "
+"раз."
+
+#, python-brace-format
+msgid "Nothing was changed: {error}"
+msgstr "Нічого не змінено: {error}"
+
 #, python-format
 msgid "%(count)d entry marked as «%(status)s»."
 msgid_plural "%(count)d entries marked as «%(status)s»."
@@ -1018,12 +1328,6 @@ msgstr "Нове передзамовлення від %(name)s"
 msgid "Message from the website: %(subject)s"
 msgstr "Повідомлення з сайту: %(subject)s"
 
-msgid "cutting"
-msgstr "живець"
-
-msgid "sapling"
-msgstr "саджанець"
-
 msgid "phone call"
 msgstr "дзвінок"
 
@@ -1036,12 +1340,8 @@ msgstr "ПІБ"
 msgid "phone"
 msgstr "телефон"
 
-msgid "language"
-msgstr "мова"
-
 msgid ""
-"Language of the site when the request was sent; the customer's emails use "
-"it."
+"Language of the site when the request was sent; the customer's emails use it."
 msgstr "Мова сайту під час надсилання; листи клієнту надсилаються цією мовою."
 
 msgid "new"
@@ -1092,11 +1392,8 @@ msgstr "Може змінювати всі поля замовлення"
 msgid "variety name"
 msgstr "назва сорту"
 
-msgid "type"
-msgstr "тип"
-
-msgid "quantity"
-msgstr "кількість"
+msgid "unit"
+msgstr "одиниця"
 
 msgid "unit price, UAH"
 msgstr "ціна за одиницю, грн"
@@ -1210,11 +1507,51 @@ msgstr "Нові фото"
 msgid "Already on the site"
 msgstr "Уже є на сайті"
 
+msgid "Running low"
+msgstr "Закінчується"
+
 msgid "Most ordered in 30 days"
 msgstr "Найчастіше замовляли за 30 днів"
 
 msgid "Most viewed varieties"
 msgstr "Найпопулярніші сорти за переглядами"
+
+msgid "Save"
+msgstr "Зберегти"
+
+#, python-format
+msgid "Row %(line)s"
+msgstr "Рядок %(line)s"
+
+msgid "New products"
+msgstr "Нові товари"
+
+msgid "Changed prices or sale status"
+msgstr "Змінено ціни чи продаж"
+
+msgid "Receipts"
+msgstr "Надходження"
+
+msgid "Stocktaking"
+msgstr "Інвентаризація"
+
+#~ msgid "Prices and availability"
+#~ msgstr "Ціни й наявність"
+
+#~ msgid "In UAH."
+#~ msgstr "У гривнях."
+
+#~ msgid "cutting price"
+#~ msgstr "ціна живця"
+
+#~ msgid "cuttings available"
+#~ msgstr "живці в наявності"
+
+#~ msgid "sapling price"
+#~ msgstr "ціна саджанця"
+
+#~ msgid "saplings available"
+#~ msgstr "саджанці в наявності"
 
 #~ msgid "Django administration"
 #~ msgstr "Адміністрування Django"

@@ -14,6 +14,14 @@ msgid_plural "%(count)s items are no longer sold and were removed from the cart.
 msgstr[0] ""
 msgstr[1] ""
 
+#: frontend/src/lib/products.ts
+msgid "%(count)s kg"
+msgstr ""
+
+#: frontend/src/lib/products.ts
+msgid "%(count)s pcs"
+msgstr ""
+
 #: frontend/src/app/[lang]/gallery/page.tsx
 msgid "%(count)s photo"
 msgid_plural "%(count)s photos"
@@ -31,6 +39,10 @@ msgid "%(count)s view"
 msgid_plural "%(count)s views"
 msgstr[0] ""
 msgstr[1] ""
+
+#: frontend/src/components/variety/price-block.tsx
+msgid "%(left)s left"
+msgstr ""
 
 #: frontend/src/components/catalog/variety-card.tsx frontend/src/components/variety/characteristics.tsx
 msgid "%(value)s g"
@@ -216,12 +228,8 @@ msgstr ""
 msgid "Contacts"
 msgstr ""
 
-#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx frontend/src/components/variety/variety-details.tsx
+#: frontend/src/components/variety/variety-details.tsx frontend/src/lib/products.ts
 msgid "Cutting"
-msgstr ""
-
-#: frontend/src/components/cart/checkout-form.tsx
-msgid "cutting"
 msgstr ""
 
 #: frontend/src/components/cart/quantity-input.tsx
@@ -242,6 +250,10 @@ msgstr ""
 
 #: frontend/src/components/catalog/filters-panel.tsx
 msgid "Disease susceptibility, points"
+msgstr ""
+
+#: frontend/src/components/variety/notify-form.tsx
+msgid "Done! We will email you once it is back in stock."
 msgstr ""
 
 #: frontend/src/components/variety/characteristics.tsx
@@ -268,6 +280,10 @@ msgstr ""
 msgid "Exit full screen"
 msgstr ""
 
+#: frontend/src/components/cart/cart-view.tsx
+msgid "Fewer of some items are left than you wanted. The cart shows what is left."
+msgstr ""
+
 #: frontend/src/components/catalog/catalog-results.tsx frontend/src/components/catalog/filters-panel.tsx
 msgid "Filters"
 msgstr ""
@@ -276,8 +292,16 @@ msgstr ""
 msgid "Forum"
 msgstr ""
 
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "from %(date)s"
+msgstr ""
+
 #: frontend/src/components/catalog/variety-card.tsx
 msgid "from %(price)s"
+msgstr ""
+
+#: frontend/src/components/catalog/variety-card.tsx
+msgid "from %(price)s per kg"
 msgstr ""
 
 #: frontend/src/components/layout/footer.tsx
@@ -320,8 +344,20 @@ msgstr ""
 msgid "Grape cuttings and seedlings of table varieties from our own vineyard."
 msgstr ""
 
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "Grape sales open soon"
+msgstr ""
+
 #: frontend/src/app/[lang]/catalog/[slug]/page.tsx
 msgid "Grape variety %(name)s: photos, characteristics and prices."
+msgstr ""
+
+#: frontend/src/components/variety/variety-details.tsx frontend/src/lib/products.ts
+msgid "Grapes"
+msgstr ""
+
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "Grapes are on sale now"
 msgstr ""
 
 #: frontend/src/components/catalog/filters-panel.tsx frontend/src/components/variety/characteristics.tsx
@@ -362,6 +398,10 @@ msgstr ""
 
 #: frontend/src/components/cart/quantity-input.tsx
 msgid "Increase quantity"
+msgstr ""
+
+#: frontend/src/components/variety/price-block.tsx
+msgid "kg"
 msgstr ""
 
 #: frontend/src/app/[lang]/page.tsx
@@ -432,6 +472,14 @@ msgstr ""
 msgid "No connection to the server. Check the internet and try again."
 msgstr ""
 
+#: frontend/src/components/variety/price-block.tsx
+msgid "not in season"
+msgstr ""
+
+#: frontend/src/components/cart/cart-view.tsx
+msgid "Not sold in this season"
+msgstr ""
+
 #: frontend/src/components/catalog/catalog-results.tsx
 msgid "Nothing found"
 msgstr ""
@@ -440,8 +488,16 @@ msgstr ""
 msgid "Nothing has been published yet."
 msgstr ""
 
+#: frontend/src/components/variety/notify-form.tsx
+msgid "Notify me"
+msgstr ""
+
 #: frontend/src/components/cart/checkout-form.tsx
 msgid "Nova Poshta office"
+msgstr ""
+
+#: frontend/src/components/cart/cart-view.tsx
+msgid "Only %(left)s left"
 msgstr ""
 
 #: frontend/src/components/layout/deferred-menus.tsx frontend/src/components/layout/mobile-menu.tsx
@@ -454,6 +510,10 @@ msgstr ""
 
 #: frontend/src/app/[lang]/preorder/page.tsx
 msgid "Order cuttings and saplings of varieties that are not available yet."
+msgstr ""
+
+#: frontend/src/components/variety/price-block.tsx
+msgid "Orders are not taken in this season."
 msgstr ""
 
 #: frontend/src/components/cart/cart-view.tsx frontend/src/components/catalog/variety-card.tsx
@@ -474,6 +534,14 @@ msgstr ""
 
 #: frontend/src/components/common/pagination.tsx
 msgid "Pages"
+msgstr ""
+
+#: frontend/src/lib/products.ts
+msgid "per kg"
+msgstr ""
+
+#: frontend/src/lib/products.ts
+msgid "per piece"
 msgstr ""
 
 #: frontend/src/components/cart/checkout-form.tsx frontend/src/components/forms/preorder-form.tsx
@@ -532,7 +600,7 @@ msgstr ""
 msgid "Print"
 msgstr ""
 
-#: frontend/src/components/variety/price-block.tsx
+#: frontend/src/components/catalog/filters-panel.tsx frontend/src/components/variety/price-block.tsx
 msgid "Product type"
 msgstr ""
 
@@ -576,12 +644,12 @@ msgstr ""
 msgid "Ripening period"
 msgstr ""
 
-#: frontend/src/components/cart/add-to-cart-button.tsx frontend/src/components/cart/cart-view.tsx frontend/src/components/variety/price-block.tsx frontend/src/components/variety/variety-details.tsx
-msgid "Sapling"
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "Sales season"
 msgstr ""
 
-#: frontend/src/components/cart/checkout-form.tsx
-msgid "sapling"
+#: frontend/src/components/variety/variety-details.tsx frontend/src/lib/products.ts
+msgid "Sapling"
 msgstr ""
 
 #: frontend/src/components/catalog/catalog-search.tsx
@@ -594,6 +662,10 @@ msgstr ""
 
 #: frontend/src/components/content/contact-form.tsx
 msgid "Send"
+msgstr ""
+
+#: frontend/src/components/variety/price-block.tsx
+msgid "Send a pre-order"
 msgstr ""
 
 #: frontend/src/app/[lang]/page.tsx
@@ -618,6 +690,10 @@ msgstr ""
 
 #: frontend/src/components/layout/footer.tsx
 msgid "Site map"
+msgstr ""
+
+#: frontend/src/components/cart/cart-view.tsx
+msgid "Some items are not sold in this season. Remove them to place the order."
 msgstr ""
 
 #: frontend/src/components/cart/cart-view.tsx
@@ -652,6 +728,10 @@ msgstr ""
 msgid "Taste"
 msgstr ""
 
+#: frontend/src/components/variety/notify-form.tsx
+msgid "Tell me when it is back in stock"
+msgstr ""
+
 #: frontend/src/app/[lang]/order/success/[number]/page.tsx
 msgid "Thank you for your order"
 msgstr ""
@@ -674,6 +754,14 @@ msgstr ""
 
 #: frontend/src/app/[lang]/not-found.tsx
 msgid "The page you are looking for does not exist or has been moved."
+msgstr ""
+
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "The sales season is open"
+msgstr ""
+
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "The sales season opens soon"
 msgstr ""
 
 #: frontend/src/lib/form-schemas.ts
@@ -708,6 +796,10 @@ msgstr ""
 msgid "Try changing the search or the filters."
 msgstr ""
 
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "until %(date)s"
+msgstr ""
+
 #: frontend/src/app/[lang]/page.tsx
 msgid "Use the catalog filters to find varieties for your region and taste."
 msgstr ""
@@ -734,6 +826,10 @@ msgstr ""
 
 #: frontend/src/components/content/publications.tsx frontend/src/components/variety/variety-details.tsx
 msgid "Videos"
+msgstr ""
+
+#: frontend/src/components/catalog/season-banner.tsx
+msgid "View the offer"
 msgstr ""
 
 #: frontend/src/config/site.ts
@@ -786,6 +882,10 @@ msgstr ""
 
 #: frontend/src/components/cart/cart-view.tsx frontend/src/components/cart/checkout-form.tsx
 msgid "Your cart is empty."
+msgstr ""
+
+#: frontend/src/components/variety/notify-form.tsx
+msgid "Your email"
 msgstr ""
 
 #: frontend/src/components/content/contact-form.tsx

@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.content",
     "apps.orders",
+    "apps.inventory",
     # Must be last: deletes files of removed or replaced FileFields.
     "django_cleanup.apps.CleanupConfig",
 ]
@@ -240,6 +241,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "REST API of the vineyard website.",
     "VERSION": get_project_version(),
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {"ProductKindEnum": "apps.inventory.models.ProductKind"},
 }
 
 

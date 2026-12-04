@@ -50,6 +50,7 @@ def test_cart_validate(api_client, variety, sold_out):
     assert first["name"] == "Ruby"
     assert first["price"] == 120
     assert first["problem"] == "price_changed"
+    assert (first["stock"], first["unit"]) == (20, "pcs")
     assert first["photo"]["thumb"].startswith("http://testserver/")
     assert second == {
         "variety": "sapfir",
@@ -57,7 +58,9 @@ def test_cart_validate(api_client, variety, sold_out):
         "quantity": 1,
         "name": "Sapphire",
         "price": 40,
+        "unit": "pcs",
         "available": False,
+        "stock": 0,
         "problem": "unavailable",
         "photo": None,
     }

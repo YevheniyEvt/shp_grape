@@ -75,6 +75,7 @@ def test_variety_is_created_with_bulk_uploaded_photos(admin_client):
         "name_en": "Jubilee",
         "is_published": "on",
         "upload_photos": [make_image("a.jpg"), make_image("b.jpg"), make_image("c.jpg")],
+        **inline_management("products"),
         **inline_management("photos"),
         **inline_management("videos"),
     }
