@@ -167,8 +167,14 @@ class ProductAdmin(BaseAdmin):
         # The variety and the type identify the product and its journal.
         return [*readonly, "variety", "kind"] if obj else readonly
 
-    @display(description=_("free"), ordering=F("on_hand") - F("reserved"), label=True)
-    def free(self, product: Product) -> tuple[str, str] | str:
+    # unfold colours a (key, text) tuple only through a dict; with label=True the tuple
+    # renders as two grey badges.
+    @display(
+        description=_("free"),
+        ordering=F("on_hand") - F("reserved"),
+        label={"danger": "danger", "warning": "warning", "success": "success"},
+    )
+    def free(self, product: Product) -> tuple[str, str]:
         text = f"{product.available} {product.get_unit_display()}"
         if product.available <= 0:
             return "danger", text

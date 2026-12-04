@@ -178,6 +178,9 @@ def test_product_list_shows_free_stock_and_filters(admin_client):
     html = admin_client.get(url).content.decode()
     assert "50 шт." in html
     assert "0 кг" in html
+    # Each badge is coloured by its stock level, not shown as a grey "success" label.
+    for colour in ("bg-green-100", "bg-orange-100", "bg-red-100"):
+        assert colour in html
     assert len(admin_client.get(url, {"stock": "low"}).context["cl"].result_list) == 2
     assert len(admin_client.get(url, {"stock": "out"}).context["cl"].result_list) == 1
     assert admin_client.get(url, {"o": "7"}).status_code == 200
