@@ -1,0 +1,6 @@
+{% extends "orders/email/_base.html" %}{% load i18n %}
+{% block content %}
+<h1 style="font-size:20px;margin:0 0 8px;">{% blocktranslate %}{{ variety_name }} ({{ kind }}) is back in stock.{% endblocktranslate %}</h1>
+<p style="margin:16px 0;"><a href="{{ url }}" style="display:inline-block;padding:10px 18px;background:#6b2d7b;color:#ffffff;border-radius:8px;text-decoration:none;">{% translate "Order it on the site" %}</a></p>
+<p style="font-size:13px;color:#6b6170;">{% translate "You asked us to tell you when it is available. We send this message only once." %}</p>
+{% endblock %}

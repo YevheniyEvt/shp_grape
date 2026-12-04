@@ -1,5 +1,6 @@
 /**
- * Browser calls of the orders API: cart check, checkout, pre-order and contact forms.
+ * Browser calls of the orders API: cart check, checkout, pre-order, contact and back-in-stock
+ * forms.
  *
  * Errors are returned as values (not thrown), so forms can show them next to the fields.
  */
@@ -118,6 +119,12 @@ async function send(path: string, data: object, locale: Locale): Promise<SubmitE
 /** Send a pre-order; returns null on success or the error. */
 export const sendPreorder = (data: PreorderData, locale: Locale) =>
   send("/api/preorders/", data, locale);
+
+export type NotifyData = { variety: string; kind: string; email: string; website: string };
+
+/** Ask to be emailed when a product is back in stock; returns null on success or the error. */
+export const sendNotifyRequest = (data: NotifyData, locale: Locale) =>
+  send("/api/catalog/notify/", data, locale);
 
 /** Send a contact form message; returns null on success or the error. */
 export const sendContactMessage = (data: ContactData, locale: Locale) =>

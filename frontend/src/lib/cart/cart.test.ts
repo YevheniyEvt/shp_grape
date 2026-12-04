@@ -31,6 +31,7 @@ function line(overrides: Partial<CheckedLine>): CheckedLine {
     name: "Рубін",
     price: 30,
     available: true,
+    stock: 50,
     problem: null,
     photo: null,
     ...overrides,
@@ -93,5 +94,20 @@ describe("applyCheck", () => {
     );
     expect(items).toEqual([cutting, sapling]);
     expect(problems).toEqual({ "rubin:sapling": "unavailable" });
+  });
+
+  it("lowers the quantity to what is left", () => {
+    const { items, problems } = applyCheck(
+      [{ ...cutting, quantity: 5 }, sapling],
+      [
+        line({ quantity: 5, stock: 3, problem: "insufficient_stock" }),
+        line({ kind: "sapling", problem: "out_of_season" }),
+      ],
+    );
+    expect(items.map((item) => item.quantity)).toEqual([3, 1]);
+    expect(problems).toEqual({
+      "rubin:cutting": "insufficient_stock",
+      "rubin:sapling": "out_of_season",
+    });
   });
 });

@@ -1,7 +1,6 @@
 """The roles: the owner manages everything, the manager changes only what is allowed."""
 
 import importlib
-from decimal import Decimal
 
 import pytest
 from django.apps import apps
@@ -15,6 +14,7 @@ from apps.catalog.tests.factories import TasteFactory, VarietyFactory, VarietyPh
 from apps.catalog.tests.test_admin import form_data, make_image
 from apps.content.models import News, SiteSettings
 from apps.content.tests.factories import NewsFactory
+from apps.inventory.tests.factories import add_product
 from apps.orders.models import ContactMessage, Order, PreOrder
 from apps.orders.tests.factories import (
     ContactMessageFactory,
@@ -26,12 +26,14 @@ from apps.orders.tests.factories import (
 pytestmark = pytest.mark.django_db
 
 roles = importlib.import_module("apps.core.migrations.0002_default_roles")
+inventory_roles = importlib.import_module("apps.core.migrations.0003_inventory_roles")
 
 
 @pytest.fixture(autouse=True)
 def _groups():
     # Transactional tests of other modules may have flushed the rows of the migration.
     roles.create_roles(apps, None)
+    inventory_roles.add_permissions(apps, None)
 
 
 def login(client, django_user_model, group: str):
@@ -87,7 +89,9 @@ def test_reverse_migration_keeps_groups_in_use(django_user_model):
 
 def test_manager_has_no_delete_or_add_permissions():
     codenames = Group.objects.get(name=roles.MANAGER).permissions.values_list("codename", flat=True)
-    assert not [name for name in codenames if not name.startswith(("view_", "change_"))]
+    others = [name for name in codenames if not name.startswith(("view_", "change_"))]
+    # Recording a receipt or a write-off adds a journal row.
+    assert others == ["add_stockmovement"]
 
 
 @pytest.mark.parametrize("action", ["add", "delete"])
@@ -103,20 +107,22 @@ def test_manager_cannot_add_or_delete(manager, model, action):
 
 
 def test_manager_changes_only_prices_in_the_variety_form(manager):
-    variety = VarietyFactory(name_uk="Рубін", cutting_price=1, is_published=True)
+    variety = VarietyFactory(name_uk="Рубін", is_published=True)
+    product = add_product(variety, "cutting", 1, stock=4)
     VarietyPhotoFactory(variety=variety)
     address = url("catalog_variety", "change", variety.pk)
     page = manager.get(address)
     html = page.content.decode()
     assert page.status_code == 200
-    assert 'name="cutting_price"' in html
+    assert 'name="products-0-price"' in html
+    # The stock is changed only through movements.
+    assert 'name="products-0-on_hand"' not in html
     for name in ("name_uk", "name_en", "ripening", "description_uk", "is_published"):
         assert f'name="{name}"' not in html
     assert "upload_photos" not in html
 
     data = form_data(manager, address) | {
-        "cutting_price": "45",
-        "cutting_available": "on",
+        "products-0-price": "45",
         "name_uk": "Зламано",
         "description_uk": "<p>Зламано</p>",
         "is_featured": "on",
@@ -131,8 +137,8 @@ def test_manager_changes_only_prices_in_the_variety_form(manager):
     assert manager.post(address, data).status_code == 302
 
     variety.refresh_from_db()
-    assert variety.cutting_price == 45
-    assert variety.cutting_available
+    product.refresh_from_db()
+    assert (product.price, product.on_hand) == (45, 4)
     assert (variety.name_uk, variety.slug) == ("Рубін", "rubin")
     assert variety.is_published
     assert not variety.is_featured
@@ -140,30 +146,39 @@ def test_manager_changes_only_prices_in_the_variety_form(manager):
     assert variety.photos.count() == 1
 
 
-def test_manager_changes_only_prices_in_the_list(manager):
-    variety = VarietyFactory(cutting_price=1, is_featured=False, is_published=True)
-    address = url("catalog_variety", "changelist")
+def test_manager_changes_prices_in_the_product_list(manager):
+    product = add_product(VarietyFactory(), "cutting", 1)
+    address = url("inventory_product", "changelist")
     html = manager.get(address).content.decode()
-    assert 'name="form-0-cutting_price"' in html
-    assert 'name="form-0-is_published"' not in html
+    assert 'name="form-0-price"' in html
 
     response = manager.post(
         address,
         {
             "form-TOTAL_FORMS": "1",
             "form-INITIAL_FORMS": "1",
-            "form-0-id": str(variety.pk),
-            "form-0-cutting_price": "45",
-            "form-0-is_featured": "on",
+            "form-0-id": str(product.pk),
+            "form-0-price": "45",
             "_save": "Save",
         },
     )
 
     assert response.status_code == 302
-    variety.refresh_from_db()
-    assert variety.cutting_price == 45
-    assert not variety.is_featured
-    assert variety.is_published
+    product.refresh_from_db()
+    assert product.price == 45
+    assert not product.is_active
+
+
+def test_manager_records_stock_but_cannot_delete_products(manager):
+    product = add_product(VarietyFactory(), "cutting", 1)
+    address = reverse("admin:inventory_product_change_stock", args=[product.pk])
+    data = {"operation": "receipt", "quantity": "7", "comment": ""}
+    assert manager.post(address, data).status_code == 302
+    product.refresh_from_db()
+    assert product.on_hand == 7
+    assert manager.get(url("inventory_product", "delete", product.pk)).status_code == 403
+    assert manager.get(url("inventory_stockmovement", "changelist")).status_code == 200
+    assert manager.get(url("inventory_saleswindow", "add")).status_code == 403
 
 
 def test_list_limits_do_not_leak_between_users(manager, admin_user):
@@ -175,28 +190,17 @@ def test_list_limits_do_not_leak_between_users(manager, admin_user):
     assert 'name="form-0-is_published"' in manager.get(address).content.decode()
 
 
-def test_manager_imports_prices_but_not_other_fields(manager):
-    variety = VarietyFactory(name_uk="Рубін", cutting_price=1)
-    page = manager.get(url("catalog_variety", "import"))
-    names = [str(label) for _index, label in page.context["form"].fields["resource"].choices]
-    assert names == ["Ціни й наявність"]
+def test_manager_imports_stock_but_not_varieties(manager):
+    variety = VarietyFactory(name_uk="Рубін")
+    assert manager.get(url("catalog_variety", "import")).status_code == 403
 
-    def send(text, resource="0"):
-        file = SimpleUploadedFile("d.csv", text.encode())
-        data = {"resource": resource, "format": "1", "import_file": file}
-        return manager.post(url("catalog_variety", "import"), data)
-
-    response = send(f"slug,cutting_price,name_uk\n{variety.slug},45,Зламано")
-    manager.post(url("catalog_variety", "process_import"), response.context["confirm_form"].initial)
-    variety.refresh_from_db()
-    assert (variety.cutting_price, variety.name_uk) == (Decimal(45), "Рубін")
-
-    # The index of the full table, in the form or forged in the confirmation.
-    assert "result" not in send(f"slug,name_uk\n{variety.slug},Зламано", "1").context
-    initial = send(f"slug,cutting_price\n{variety.slug},50").context["confirm_form"].initial
-    for index in ("1", "-1"):
-        data = {**initial, "resource": index}
-        assert manager.post(url("catalog_variety", "process_import"), data).status_code == 403
+    text = f"slug,kind,price,receive\n{variety.slug},cutting,45,3"
+    table = SimpleUploadedFile("stock.csv", text.encode())
+    address = reverse("admin:inventory_product_import_stock")
+    response = manager.post(address, {"table": table})
+    assert response.status_code == 200
+    product = variety.products.get()
+    assert (product.price, product.on_hand) == (45, 3)
     variety.refresh_from_db()
     assert variety.name_uk == "Рубін"
 

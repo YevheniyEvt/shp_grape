@@ -11,14 +11,9 @@ from django.utils import timezone
 
 from apps.catalog.models import Variety
 from apps.catalog.selectors import card_photos_prefetch, published_varieties
-from apps.orders.models import (
-    MAX_ITEM_QUANTITY,
-    ContactMessage,
-    Order,
-    OrderItem,
-    PreOrder,
-    ProductKind,
-)
+from apps.inventory.models import Product, unit_of
+from apps.inventory.selectors import Reason, offer, open_kinds
+from apps.orders.models import MAX_ITEM_QUANTITY, ContactMessage, Order, OrderItem, PreOrder
 
 
 class Problem(StrEnum):
@@ -26,7 +21,16 @@ class Problem(StrEnum):
 
     NOT_FOUND = "not_found"
     UNAVAILABLE = "unavailable"
+    OUT_OF_SEASON = "out_of_season"
+    INSUFFICIENT_STOCK = "insufficient_stock"
     PRICE_CHANGED = "price_changed"
+
+
+REASON_PROBLEMS = {
+    Reason.INACTIVE: Problem.UNAVAILABLE,
+    Reason.OUT_OF_STOCK: Problem.UNAVAILABLE,
+    Reason.OUT_OF_SEASON: Problem.OUT_OF_SEASON,
+}
 
 
 @dataclass(frozen=True)
@@ -41,13 +45,23 @@ class CartItem:
 
 @dataclass(frozen=True)
 class CartLine:
-    """A cart item checked against the current catalog."""
+    """A cart item checked against the current catalog and stock."""
 
     item: CartItem
     variety: Variety | None
+    product: Product | None
     price: Decimal | None
-    available: bool
+    # How many can be ordered now (0 when the product cannot be ordered at all).
+    stock: int
     problem: Problem | None
+
+    @property
+    def available(self) -> bool:
+        return self.stock > 0
+
+    @property
+    def unit(self) -> str:
+        return unit_of(self.item.kind)
 
     @property
     def line_total(self) -> Decimal:
@@ -68,45 +82,57 @@ def merge_items(items: Iterable[CartItem]) -> list[CartItem]:
     return list(merged.values())
 
 
-def offer(variety: Variety, kind: str) -> tuple[Decimal | None, bool]:
-    """The current price of `kind` for `variety` and whether it can be ordered."""
-    if kind == ProductKind.CUTTING:
-        price, in_stock = variety.cutting_price, variety.cutting_available
+def _check(item: CartItem, variety: Variety, product: Product | None, kinds: set[str]) -> CartLine:
+    if product is None:
+        return CartLine(item, variety, None, None, 0, Problem.UNAVAILABLE)
+    current = offer(product, kinds)
+    if not current.orderable:
+        problem: Problem | None = REASON_PROBLEMS[current.reason]
+        return CartLine(item, variety, product, product.price, 0, problem)
+    if item.quantity > current.available:
+        problem = Problem.INSUFFICIENT_STOCK
+    elif item.price is not None and item.price != product.price:
+        problem = Problem.PRICE_CHANGED
     else:
-        price, in_stock = variety.sapling_price, variety.sapling_available
-    return price, in_stock and price is not None
+        problem = None
+    return CartLine(item, variety, product, product.price, current.available, problem)
 
 
-def check_items(items: Iterable[CartItem], varieties: QuerySet[Variety]) -> list[CartLine]:
+def check_items(
+    items: Iterable[CartItem],
+    varieties: QuerySet[Variety],
+    products: QuerySet[Product] | None = None,
+) -> list[CartLine]:
     """
-    Check every item against `varieties` (published ones, by slug).
+    Check every item against `varieties` (published ones, by slug) and their products.
 
     A price sent by the client that differs from the current one is a `price_changed` problem,
-    so the customer always confirms the price they pay.
+    so the customer always confirms the price they pay; asking for more than is free is an
+    `insufficient_stock` problem, and the line says how many are left. Pass `products` to read
+    them differently, e.g. locked.
     """
     items = merge_items(items)
     by_slug = {
         variety.slug: variety for variety in varieties.filter(slug__in={i.slug for i in items})
     }
+    products = Product.objects.all() if products is None else products
+    by_key = {
+        (product.variety_id, product.kind): product
+        for product in products.filter(variety__in=[v.pk for v in by_slug.values()])
+    }
+    kinds = open_kinds()
     lines = []
     for item in items:
         variety = by_slug.get(item.slug)
         if variety is None:
-            lines.append(CartLine(item, None, None, False, Problem.NOT_FOUND))
-            continue
-        price, available = offer(variety, item.kind)
-        if not available:
-            problem: Problem | None = Problem.UNAVAILABLE
-        elif item.price is not None and item.price != price:
-            problem = Problem.PRICE_CHANGED
+            lines.append(CartLine(item, None, None, None, 0, Problem.NOT_FOUND))
         else:
-            problem = None
-        lines.append(CartLine(item, variety, price, available, problem))
+            lines.append(_check(item, variety, by_key.get((variety.pk, item.kind)), kinds))
     return lines
 
 
 def cart_lines(items: Iterable[CartItem]) -> list[CartLine]:
-    """Check cart items for the cart page: current names, prices, availability and photos."""
+    """Check cart items for the cart page: current names, prices, stock and photos."""
     return check_items(items, published_varieties().prefetch_related(card_photos_prefetch()))
 
 
@@ -167,7 +193,7 @@ class PickingLine:
 
 def picking_list(orders: Iterable[Order]) -> list[PickingLine]:
     """
-    How many cuttings and saplings of every variety to prepare for `orders` (items prefetched).
+    How much of every variety and type to prepare for `orders` (items prefetched).
 
     Items of the same variety are joined even if customers ordered in different languages; the
     current variety name is used, or the name from the order when the variety was deleted.

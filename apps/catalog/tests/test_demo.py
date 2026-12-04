@@ -8,6 +8,8 @@ from apps.catalog import demo
 from apps.catalog.models import Variety, VarietyPhoto, VarietyVideo
 from apps.catalog.tests.factories import VarietyFactory
 from apps.core.slugs import slugify_uk
+from apps.inventory.models import Product
+from apps.inventory.selectors import journal_totals
 
 pytestmark = pytest.mark.django_db
 
@@ -71,9 +73,14 @@ def test_seed_creates_varieties_photos_and_videos(seeded):
     assert featured.photos.get(is_main=True).order == 0
 
     out_of_stock = by_slug("nichnyi-sapfir")
-    assert not out_of_stock.cutting_available
-    assert not out_of_stock.sapling_available
+    assert [p.available for p in out_of_stock.products.all()] == [0, 0]
     assert out_of_stock.description == ""
+
+    stock = {(p.variety.slug, p.kind): p.on_hand for p in Product.objects.select_related("variety")}
+    assert stock[("rankovyi-ametyst", "grapes")] == 25
+    assert stock[("rankovyi-ametyst", "sapling")] == 3
+    for product in Product.objects.all():
+        assert journal_totals(product) == (product.on_hand, product.reserved)
 
     assert by_slug("bilyi-tuman").photos.count() == 0
     assert by_slug("stepovyi-rubin").name_en is None
@@ -104,9 +111,11 @@ def test_seed_twice_creates_no_duplicates(no_own_photos, seeded):
 
 
 def test_seed_keeps_admin_edits(no_own_photos, seeded):
-    Variety.objects.filter(slug="bilyi-tuman").update(cutting_available=False)
+    Product.objects.filter(variety__slug="bilyi-tuman").update(price=1)
     demo.seed_varieties(no_own_photos)
-    assert by_slug("bilyi-tuman").cutting_available is False
+    assert set(
+        Product.objects.filter(variety__slug="bilyi-tuman").values_list("price", flat=True)
+    ) == {1}
 
 
 def test_own_photos_replace_placeholders(tmp_path):
@@ -178,6 +187,7 @@ FILTER_CASES = [
     ("frost_min", {"frost_min": "-22"}, {"frost_min": "0"}),
     ("frost_max", {"frost_max": "-25"}, {"frost_max": "-30"}),
     ("in_stock", {"in_stock": "false"}, {"in_stock": "false", "featured": "true"}),
+    ("kind", {"kind": "grapes"}, {"kind": "grapes", "berry_color": "zhovtyi"}),
     ("featured", {"featured": "true"}, {"featured": "true", "ripening": "piznii"}),
 ]
 

@@ -6,6 +6,8 @@
  * unknown or malformed values are dropped instead of failing the page.
  */
 
+import { isProductKind, type ProductKind } from "./products";
+
 export const DICTIONARY_FILTERS = ["ripening", "berry_color", "pulp", "taste", "vigor"] as const;
 export const RANGE_FILTERS = [
   "bunch_weight",
@@ -27,6 +29,8 @@ export type CatalogQuery = {
   search?: string;
   ordering?: Ordering;
   inStock: boolean;
+  /** Only varieties that sell this product (e.g. `?kind=grapes`: grapes for sale). */
+  kind?: ProductKind;
   dictionaries: Record<DictionaryFilter, string[]>;
   ranges: Record<RangeFilter, NumberRange>;
 };
@@ -85,6 +89,9 @@ export function parseCatalogQuery(params: RawSearchParams): CatalogQuery {
 
   query.inStock = first(params, "in_stock") === "true";
 
+  const kind = first(params, "kind");
+  if (isProductKind(kind)) query.kind = kind;
+
   for (const name of DICTIONARY_FILTERS) {
     const slugs = values(params, name).filter((slug) => SLUG.test(slug));
     query.dictionaries[name] = [...new Set(slugs)].sort();
@@ -114,6 +121,7 @@ export function toSearchParams(query: CatalogQuery): URLSearchParams {
     if (min !== undefined) params.set(`${name}_min`, String(min));
     if (max !== undefined) params.set(`${name}_max`, String(max));
   }
+  if (query.kind) params.set("kind", query.kind);
   if (query.inStock) params.set("in_stock", "true");
   if (query.ordering) params.set("ordering", query.ordering);
   if (query.page > 1) params.set("page", String(query.page));
@@ -160,7 +168,7 @@ export function countActiveFilters(query: CatalogQuery): number {
   const ranges = RANGE_FILTERS.filter(
     (name) => query.ranges[name].min !== undefined || query.ranges[name].max !== undefined,
   ).length;
-  return dictionaries + ranges + (query.inStock ? 1 : 0);
+  return dictionaries + ranges + (query.inStock ? 1 : 0) + (query.kind ? 1 : 0);
 }
 
 /** True when anything narrows the list (used for the "nothing found" state). */

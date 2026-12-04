@@ -11,15 +11,19 @@ import { checkCart } from "@/lib/api/orders";
 import { itemKey, type CartItem, type Problem } from "@/lib/cart/cart";
 import { useCart, useCartHydrated } from "@/lib/cart/store";
 import { formatPrice } from "@/lib/format";
+import { kindLabel, perUnitLabel, quantityLabel, unitOf } from "@/lib/products";
 
 import { QuantityInput } from "./quantity-input";
 
-/** Items that can be ordered (no problem, or only a price change the cart already applied). */
+// Problems the cart cannot fix by itself: the item has to be removed before ordering.
+const BLOCKING: readonly Problem[] = ["unavailable", "not_found", "out_of_season"];
+
+/**
+ * Items that can be ordered: no problem, or one the cart already applied (a new price, the
+ * quantity lowered to what is left).
+ */
 export function orderableItems(items: CartItem[], problems: Record<string, Problem>) {
-  return items.filter((item) => {
-    const problem = problems[itemKey(item)];
-    return problem !== "unavailable" && problem !== "not_found";
-  });
+  return items.filter((item) => !BLOCKING.includes(problems[itemKey(item)]));
 }
 
 /**
@@ -76,8 +80,14 @@ export function CartNotices({
   if (values.includes("price_changed")) {
     notices.push(t("Prices of some items have changed. The cart shows the current prices."));
   }
+  if (values.includes("insufficient_stock")) {
+    notices.push(t("Fewer of some items are left than you wanted. The cart shows what is left."));
+  }
   if (values.includes("unavailable")) {
     notices.push(t("Some items are out of stock now. Remove them to place the order."));
+  }
+  if (values.includes("out_of_season")) {
+    notices.push(t("Some items are not sold in this season. Remove them to place the order."));
   }
   if (!notices.length) return null;
   return (
@@ -100,8 +110,8 @@ function CartRow({ item, problem }: { item: CartItem; problem?: Problem }) {
   const { t, locale, href } = useT();
   const setQuantity = useCart((state) => state.setQuantity);
   const remove = useCart((state) => state.remove);
-  const unavailable = problem === "unavailable";
-  const kind = item.kind === "cutting" ? t("Cutting") : t("Sapling");
+  const unavailable = BLOCKING.includes(problem as Problem);
+  const unit = unitOf(item.kind);
 
   return (
     <li className="flex flex-wrap items-center gap-4 py-4 sm:flex-nowrap">
@@ -122,10 +132,17 @@ function CartRow({ item, problem }: { item: CartItem; problem?: Problem }) {
           {item.name}
         </Link>
         <span className="text-sm text-muted-foreground">
-          {kind} · {formatPrice(item.price, locale)}
+          {kindLabel(t, item.kind)} · {formatPrice(item.price, locale)} {perUnitLabel(t, unit)}
         </span>
         {unavailable && (
-          <span className="text-sm font-medium text-destructive">{t("Out of stock")}</span>
+          <span className="text-sm font-medium text-destructive">
+            {problem === "out_of_season" ? t("Not sold in this season") : t("Out of stock")}
+          </span>
+        )}
+        {problem === "insufficient_stock" && (
+          <span className="text-sm font-medium text-primary">
+            {t("Only %(left)s left", { left: quantityLabel(t, item.quantity, unit) })}
+          </span>
         )}
       </div>
       <div className="flex w-full items-center gap-3 sm:w-auto">

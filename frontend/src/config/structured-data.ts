@@ -3,6 +3,7 @@
  * products with offers, articles and breadcrumbs. Pure builders; `<JsonLd>` renders them.
  */
 
+import type { ProductKind } from "@/lib/products";
 import type { components } from "@/types/api";
 
 type Schemas = components["schemas"];
@@ -33,39 +34,31 @@ export function localBusiness(settings: Schemas["SiteSettings"], name: string, u
   };
 }
 
-type Offerable = Pick<
-  Schemas["VarietyDetail"],
-  | "name"
-  | "main_photo"
-  | "photos"
-  | "cutting_price"
-  | "cutting_available"
-  | "sapling_price"
-  | "sapling_available"
->;
+type Offerable = Pick<Schemas["VarietyDetail"], "name" | "main_photo" | "photos" | "products">;
 
-/** A variety as a `Product` with one `Offer` per priced kind (cutting, sapling). */
+/** A variety as a `Product` with one `Offer` per product on sale (cutting, sapling, grapes). */
 export function varietyProduct(
   variety: Offerable,
   url: string,
   description: string,
-  labels: { cutting: string; sapling: string },
+  labels: Record<ProductKind, string>,
 ): Thing {
-  const offers = (
-    [
-      ["cutting", variety.cutting_price, variety.cutting_available],
-      ["sapling", variety.sapling_price, variety.sapling_available],
-    ] as const
-  )
-    .filter(([, price]) => typeof price === "number")
-    .map(([kind, price, available]) => ({
-      "@type": "Offer",
-      name: labels[kind],
-      price,
-      priceCurrency: "UAH",
-      availability: available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url,
-    }));
+  const offers = (variety.products ?? []).map((offer) => ({
+    "@type": "Offer",
+    name: labels[offer.kind],
+    price: offer.price,
+    priceCurrency: "UAH",
+    availability: offer.orderable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    ...(offer.unit === "kg" && {
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: offer.price,
+        priceCurrency: "UAH",
+        unitCode: "KGM",
+      },
+    }),
+    url,
+  }));
   const images = (variety.photos?.length ? variety.photos : [variety.main_photo])
     .filter((photo) => photo)
     .map((photo) => photo!.large);

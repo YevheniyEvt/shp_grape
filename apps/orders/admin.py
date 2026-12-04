@@ -2,7 +2,9 @@
 
 import re
 
+from django import forms
 from django.contrib import admin, messages
+from django.db import transaction
 from django.db.models import Count, QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.utils.text import format_lazy
@@ -15,6 +17,7 @@ from unfold.decorators import display
 from apps.core.admin import BaseAdmin, HistoryAdmin, LimitedFieldsMixin
 from apps.core.imports import TableExportMixin
 from apps.core.responses import download
+from apps.inventory.services import StockError
 from apps.orders import documents, services
 from apps.orders.models import ContactMessage, Order, OrderItem, PreOrder
 from apps.orders.resources import OrderItemResource, OrderResource
@@ -41,7 +44,15 @@ def status_actions(model: type[Order] | type[PreOrder]) -> list:
 
     def make(value: str, label: str):
         def action(modeladmin: admin.ModelAdmin, request: HttpRequest, queryset: QuerySet):
-            changed = services.set_status(queryset, value)
+            try:
+                changed = services.set_status(queryset, value, user=request.user)
+            except StockError as error:
+                modeladmin.message_user(
+                    request,
+                    format_lazy(_("Nothing was changed: {error}"), error=error),
+                    messages.ERROR,
+                )
+                return
             modeladmin.message_user(
                 request,
                 ngettext(
@@ -67,7 +78,7 @@ class OrderItemInline(TabularInline):
     model = OrderItem
     extra = 0
     can_delete = False
-    fields = ["variety_name", "variety", "kind", "quantity", "unit_price", "line_total"]
+    fields = ["variety_name", "variety", "kind", "quantity", "unit", "unit_price", "line_total"]
     readonly_fields = fields
 
     def has_add_permission(self, request: HttpRequest, obj=None) -> bool:
@@ -76,6 +87,33 @@ class OrderItemInline(TabularInline):
     @admin.display(description=_("sum, UAH"))
     def line_total(self, item: OrderItem):
         return item.line_total
+
+
+class _DryRun(Exception):
+    """Rolls back a trial stock change."""
+
+
+class OrderAdminForm(forms.ModelForm):
+    """Checks that the stock allows a new status before the order is saved."""
+
+    class Meta:
+        model = Order
+        exclude: list[str] = []
+
+    def clean(self) -> dict:
+        cleaned = super().clean()
+        status = cleaned.get("status")
+        if self.instance.pk and status and "status" in self.changed_data:
+            try:
+                with transaction.atomic():
+                    self.instance.status = status
+                    services.sync_order_stock(self.instance)
+                    raise _DryRun
+            except _DryRun:
+                pass
+            except StockError as error:
+                self.add_error("status", str(error))
+        return cleaned
 
 
 @admin.register(Order)
@@ -87,6 +125,7 @@ class OrderAdmin(
     HistoryAdmin,
     BaseAdmin,
 ):
+    form = OrderAdminForm
     details_permission = "edit_order_details"
     basic_fields = ("status", "admin_note")
     resource_classes = [OrderResource, OrderItemResource]
@@ -122,6 +161,11 @@ class OrderAdmin(
     def has_add_permission(self, request: HttpRequest) -> bool:
         # Orders come from the website: the number, items and total are computed there.
         return False
+
+    def save_model(self, request: HttpRequest, obj: Order, form, change: bool) -> None:
+        super().save_model(request, obj, form, change)
+        if "status" in form.changed_data:
+            services.sync_order_stock(obj, user=request.user)
 
     @display(
         description=_("status"),

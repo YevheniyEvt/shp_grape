@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalog/notify/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ask to be emailed once when a product is back in stock. */
+        post: operations["catalog_notify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog/photos/random/": {
         parameters: {
             query?: never;
@@ -64,6 +81,23 @@ export interface paths {
         };
         /** @description Random variety photos for the footer, each linking to its variety. */
         get: operations["catalog_photos_random_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/sales-windows/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Sales windows that are open or upcoming, the nearest first (for the site banner). */
+        get: operations["catalog_sales_windows_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -515,7 +549,7 @@ export interface components {
         CartItem: {
             /** @description Variety slug. */
             variety: string;
-            kind: components["schemas"]["CartItemKindEnum"];
+            kind: components["schemas"]["ProductKindEnum"];
             quantity: number;
             /**
              * Format: double
@@ -523,13 +557,7 @@ export interface components {
              */
             price?: number | null;
         };
-        /**
-         * @description * `cutting` - живець
-         *     * `sapling` - саджанець
-         * @enum {string}
-         */
-        CartItemKindEnum: "cutting" | "sapling";
-        /** @description A cart item with the current data of its variety. */
+        /** @description A cart item with the current data of its variety and product. */
         CartLine: {
             variety: string;
             kind: string;
@@ -537,7 +565,10 @@ export interface components {
             readonly name: string | null;
             /** Format: double */
             price: number | null;
+            unit: components["schemas"]["UnitEnum"];
             available: boolean;
+            /** @description How many can be ordered now. */
+            stock: number;
             problem: (components["schemas"]["ProblemEnum"] | components["schemas"]["NullEnum"]) | null;
             readonly photo: components["schemas"]["Photo"] | null;
         };
@@ -692,6 +723,26 @@ export interface components {
             /** Format: double */
             max: number | null;
         };
+        /** @description A product of a variety: price per unit, stock and whether it can be ordered now. */
+        Offer: {
+            kind: components["schemas"]["ProductKindEnum"];
+            unit: components["schemas"]["UnitEnum"];
+            /** Format: double */
+            price: number;
+            orderable: boolean;
+            /** @description Free stock; the most that can be ordered. */
+            available: number;
+            /** @description Free stock when it is low ("N left"), otherwise null. */
+            stock_left: number | null;
+            /**
+             * @description Why the product cannot be ordered now.
+             *
+             *     * `inactive` - inactive
+             *     * `out_of_stock` - out_of_stock
+             *     * `out_of_season` - out_of_season
+             */
+            reason: (components["schemas"]["ReasonEnum"] | components["schemas"]["NullEnum"]) | null;
+        };
         /**
          * @description A field hidden from people with CSS: bots fill every input, so a value means spam.
          *
@@ -825,10 +876,19 @@ export interface components {
         /**
          * @description * `not_found` - not_found
          *     * `unavailable` - unavailable
+         *     * `out_of_season` - out_of_season
+         *     * `insufficient_stock` - insufficient_stock
          *     * `price_changed` - price_changed
          * @enum {string}
          */
-        ProblemEnum: "not_found" | "unavailable" | "price_changed";
+        ProblemEnum: "not_found" | "unavailable" | "out_of_season" | "insufficient_stock" | "price_changed";
+        /**
+         * @description * `cutting` - живець
+         *     * `sapling` - саджанець
+         *     * `grapes` - виноград
+         * @enum {string}
+         */
+        ProductKindEnum: "cutting" | "sapling" | "grapes";
         /** @description A thumbnail linking to its variety (footer gallery). */
         RandomPhoto: {
             readonly id: number;
@@ -846,6 +906,34 @@ export interface components {
             berry_size: components["schemas"]["NumberRange"];
             disease: components["schemas"]["NumberRange"];
             frost: components["schemas"]["NumberRange"];
+        };
+        /**
+         * @description * `inactive` - inactive
+         *     * `out_of_stock` - out_of_stock
+         *     * `out_of_season` - out_of_season
+         * @enum {string}
+         */
+        ReasonEnum: "inactive" | "out_of_stock" | "out_of_season";
+        SalesWindow: {
+            /** Тип */
+            kind: components["schemas"]["ProductKindEnum"];
+            /**
+             * Відкривається
+             * Format: date
+             */
+            opens_on: string;
+            /**
+             * Закривається
+             * Format: date
+             * @description Останній день продажу.
+             */
+            closes_on: string;
+            /**
+             * Текст банера
+             * @description Показується на сайті, поки вікно відкрите або ще попереду.
+             */
+            banner?: string;
+            readonly is_open: boolean;
         };
         /** @description Contacts, links and the page background used by the header and footer of every page. */
         SiteSettings: {
@@ -903,6 +991,25 @@ export interface components {
             telegram: string;
             forum: string;
         };
+        /**
+         * @description A field hidden from people with CSS: bots fill every input, so a value means spam.
+         *
+         *     The frontend renders it as `website`, off-screen and without tab focus.
+         */
+        StockNotificationCreate: {
+            website?: string;
+            /** @description Variety slug. */
+            variety: string;
+            kind: components["schemas"]["ProductKindEnum"];
+            /** Format: email */
+            email: string;
+        };
+        /**
+         * @description * `pcs` - шт.
+         *     * `kg` - кг
+         * @enum {string}
+         */
+        UnitEnum: "pcs" | "kg";
         UsefulLink: {
             readonly id: number;
             /** Заголовок */
@@ -950,22 +1057,7 @@ export interface components {
              * @description Найнижча температура, яку витримує лоза, наприклад -23.
              */
             frost_resistance?: number | null;
-            /**
-             * Ціна живця
-             * Format: double
-             * @description У гривнях.
-             */
-            cutting_price?: number | null;
-            /** Живці в наявності */
-            cutting_available?: boolean;
-            /**
-             * Ціна саджанця
-             * Format: double
-             * @description У гривнях.
-             */
-            sapling_price?: number | null;
-            /** Саджанці в наявності */
-            sapling_available?: boolean;
+            readonly products: components["schemas"]["Offer"][];
             /**
              * Рекомендований
              * @description Показується на головній сторінці.
@@ -1044,22 +1136,7 @@ export interface components {
              * @description Найнижча температура, яку витримує лоза, наприклад -23.
              */
             frost_resistance?: number | null;
-            /**
-             * Ціна живця
-             * Format: double
-             * @description У гривнях.
-             */
-            cutting_price?: number | null;
-            /** Живці в наявності */
-            cutting_available?: boolean;
-            /**
-             * Ціна саджанця
-             * Format: double
-             * @description У гривнях.
-             */
-            sapling_price?: number | null;
-            /** Саджанці в наявності */
-            sapling_available?: boolean;
+            readonly products: components["schemas"]["Offer"][];
             /**
              * Рекомендований
              * @description Показується на головній сторінці.
@@ -1157,6 +1234,30 @@ export interface operations {
             };
         };
     };
+    catalog_notify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockNotificationCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockNotificationCreate"];
+                "multipart/form-data": components["schemas"]["StockNotificationCreate"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     catalog_photos_random_list: {
         parameters: {
             query?: {
@@ -1175,6 +1276,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RandomPhoto"][];
+                };
+            };
+        };
+    };
+    catalog_sales_windows_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesWindow"][];
                 };
             };
         };
@@ -1207,6 +1327,14 @@ export interface operations {
                 frost_min?: number;
                 /** @description у наявності */
                 in_stock?: string;
+                /**
+                 * @description Сорти, які продають цей тип, напр. `grapes`.
+                 *
+                 *     * `cutting` - живець
+                 *     * `sapling` - саджанець
+                 *     * `grapes` - виноград
+                 */
+                kind?: "cutting" | "grapes" | "sapling";
                 /** @description Літера абетки поточної мови або `#` для назв, що починаються з цифри. */
                 letter?: string;
                 /**

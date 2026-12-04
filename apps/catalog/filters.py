@@ -1,6 +1,6 @@
 """Query-string filters of the variety list (django-filter)."""
 
-from django.db.models import F, Q, QuerySet
+from django.db.models import F, QuerySet
 from django.utils.translation import gettext_lazy as _
 from django_filters import rest_framework as filters
 from drf_spectacular.types import OpenApiTypes
@@ -16,6 +16,8 @@ from apps.catalog.models import (
     Taste,
     Variety,
 )
+from apps.inventory.models import ProductKind
+from apps.inventory.selectors import in_stock_exists, kind_exists
 
 ORDERING_CHOICES = [
     ("name", _("name")),
@@ -78,6 +80,12 @@ class VarietyFilter(filters.FilterSet):
     frost_min = RangeBoundFilter("frost", "min", label=_("frost resistance from"))
     frost_max = RangeBoundFilter("frost", "max", label=_("frost resistance to"))
     in_stock = filters.BooleanFilter(method="filter_in_stock", label=_("in stock"))
+    kind = filters.ChoiceFilter(
+        choices=ProductKind.choices,
+        method="filter_kind",
+        label=_("product type"),
+        help_text=_("Varieties that sell this type, e.g. `grapes`."),
+    )
     featured = filters.BooleanFilter(field_name="is_featured", label=_("featured"))
     ordering = filters.ChoiceFilter(
         choices=ORDERING_CHOICES, method="filter_ordering", label=_("ordering")
@@ -106,8 +114,11 @@ class VarietyFilter(filters.FilterSet):
         return selectors.search_varieties(queryset, value)
 
     def filter_in_stock(self, queryset: QuerySet, _name: str, value: bool | None) -> QuerySet:
-        in_stock = Q(cutting_available=True) | Q(sapling_available=True)
+        in_stock = in_stock_exists()
         return queryset.filter(in_stock) if value else queryset.exclude(in_stock)
+
+    def filter_kind(self, queryset: QuerySet, _name: str, value: str) -> QuerySet:
+        return queryset.filter(kind_exists(value))
 
     def filter_ordering(self, queryset: QuerySet, _name: str, value: str) -> QuerySet:
         orderings = {

@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+
+{% block content %}
+  <div class="max-w-xl">
+    <dl class="grid grid-cols-3 gap-4 mb-6">
+      <div><dt class="text-font-subtle-light dark:text-font-subtle-dark">{% translate "on hand" %}</dt><dd class="text-lg font-semibold">{{ product.on_hand }} {{ product.get_unit_display }}</dd></div>
+      <div><dt class="text-font-subtle-light dark:text-font-subtle-dark">{% translate "reserved" %}</dt><dd class="text-lg font-semibold">{{ product.reserved }} {{ product.get_unit_display }}</dd></div>
+      <div><dt class="text-font-subtle-light dark:text-font-subtle-dark">{% translate "free" %}</dt><dd class="text-lg font-semibold">{{ product.available }} {{ product.get_unit_display }}</dd></div>
+    </dl>
+    <form method="post">
+      {% csrf_token %}
+      <div class="flex flex-col gap-4 mb-4">
+        {% for field in form %}{% include "unfold/helpers/field.html" with field=field %}{% endfor %}
+      </div>
+      {% component "unfold/components/button.html" with submit=1 %}{% translate "Save" %}{% endcomponent %}
+    </form>
+  </div>
+{% endblock %}

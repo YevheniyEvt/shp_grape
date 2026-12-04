@@ -13,12 +13,13 @@ pytestmark = pytest.mark.django_db
 
 
 def test_frozen_items_match_demo_varieties():
-    names = {item.slug: item.fields for item in catalog_demo.DEMO_VARIETIES}
+    varieties = {item.slug: item for item in catalog_demo.DEMO_VARIETIES}
     for fields, items in demo.DEMO_ORDERS:
         for item in items:
-            assert item.name == names[item.slug][f"name_{fields['language']}"]
-            price = names[item.slug][f"{item.kind}_price"]
-            assert item.price == price
+            variety = varieties[item.slug]
+            assert item.name == variety.fields[f"name_{fields['language']}"]
+            prices = {product.kind: product.price for product in variety.products}
+            assert item.price == prices[item.kind]
 
 
 def test_seed_orders_is_idempotent_and_links_varieties():

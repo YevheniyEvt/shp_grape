@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { makePhoto, makeVarietyDetail } from "@/components/catalog/test-utils";
+import { makeOffer, makePhoto, makeVarietyDetail } from "@/components/catalog/test-utils";
 import { DEFAULT_SITE_SETTINGS } from "@/lib/api/content";
 
 import {
@@ -11,7 +11,7 @@ import {
   varietyProduct,
 } from "./structured-data";
 
-const labels = { cutting: "Cutting", sapling: "Sapling" };
+const labels = { cutting: "Cutting", sapling: "Sapling", grapes: "Grapes" };
 
 describe("localBusiness", () => {
   it("includes only the known contacts", () => {
@@ -49,9 +49,15 @@ describe("localBusiness", () => {
 });
 
 describe("varietyProduct", () => {
-  it("lists an offer per priced kind with availability", () => {
+  it("lists an offer per product with availability and unit", () => {
     const data = varietyProduct(
-      makeVarietyDetail({ sapling_price: 120, sapling_available: false }),
+      makeVarietyDetail({
+        products: [
+          makeOffer({ price: 30 }),
+          makeOffer({ kind: "sapling", price: 120, orderable: false, reason: "out_of_stock" }),
+          makeOffer({ kind: "grapes", price: 85 }),
+        ],
+      }),
       "https://v.example/catalog/x",
       "Description",
       labels,
@@ -69,13 +75,14 @@ describe("varietyProduct", () => {
           availability: "https://schema.org/InStock",
         },
         { name: "Sapling", price: 120, availability: "https://schema.org/OutOfStock" },
+        { name: "Grapes", priceSpecification: { price: 85, unitCode: "KGM" } },
       ],
     });
   });
 
   it("skips empty prices, photos and description", () => {
     const data = varietyProduct(
-      makeVarietyDetail({ cutting_price: null, sapling_price: null, photos: [], main_photo: null }),
+      makeVarietyDetail({ products: [], photos: [], main_photo: null }),
       "u",
       "",
       labels,

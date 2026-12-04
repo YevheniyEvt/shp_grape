@@ -1,4 +1,4 @@
-"""The home page of the admin: new requests, order sums and popular varieties."""
+"""The home page of the admin: new requests, order sums, low stock and popular varieties."""
 
 from dataclasses import dataclass
 from typing import Any
@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from apps.catalog.selectors import most_viewed_varieties
 from apps.core.admin_site import can_view
 from apps.core.formats import money
+from apps.inventory import selectors as inventory
 from apps.orders import selectors as orders
 from apps.orders.models import Order
 
@@ -20,6 +21,9 @@ ORDER = "orders.order"
 PREORDER = "orders.preorder"
 MESSAGE = "orders.contactmessage"
 VARIETY = "catalog.variety"
+PRODUCT = "inventory.product"
+NOTIFICATION = "inventory.stocknotification"
+LOW_STOCK_ROWS = 10
 
 
 @dataclass(frozen=True)
@@ -49,6 +53,14 @@ def new_preorders(request: HttpRequest) -> str:
 
 def new_messages(request: HttpRequest) -> str:
     return _badge(request, MESSAGE, orders.new_messages().count)
+
+
+def low_stock(request: HttpRequest) -> str:
+    return _badge(request, PRODUCT, inventory.low_stock_products().count)
+
+
+def waiting_notifications(request: HttpRequest) -> str:
+    return _badge(request, NOTIFICATION, inventory.waiting_notifications().count)
 
 
 def _money(value: Any) -> str:
@@ -110,6 +122,18 @@ def dashboard_callback(request: HttpRequest, context: dict[str, Any]) -> dict[st
         context["top_ordered"] = {
             "headers": [_("Variety"), _("Ordered, pcs")],
             "rows": [[row["name"], row["quantity"]] for row in orders.top_varieties()],
+        }
+    if can_view(request, PRODUCT):
+        context["low_stock"] = {
+            "headers": [_("Product"), _("Free"), _("Reserved")],
+            "rows": [
+                [
+                    _link(reverse("admin:inventory_product_change", args=[p.pk]), str(p)),
+                    f"{p.available} {p.get_unit_display()}",
+                    p.reserved,
+                ]
+                for p in inventory.low_stock_products()[:LOW_STOCK_ROWS]
+            ],
         }
     if can_view(request, VARIETY):
         context["top_viewed"] = {

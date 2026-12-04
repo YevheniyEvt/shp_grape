@@ -17,6 +17,7 @@ from apps.catalog.tests.factories import (
     VarietyPhotoFactory,
     VarietyVideoFactory,
 )
+from apps.inventory.tests.factories import add_product
 
 pytestmark = pytest.mark.django_db
 
@@ -45,9 +46,8 @@ class TestVarietyList:
             name_uk="Ювілейний",
             name_en="Jubilee",
             ripening=ripening,
-            cutting_price=Decimal("50.00"),
-            cutting_available=True,
         )
+        add_product(variety, "cutting", "50.00", stock=3)
         VarietyPhotoFactory(variety=variety, alt_uk="Грона", alt_en="Bunches", is_main=True)
 
         response = api_client.get(LIST_URL, HTTP_ACCEPT_LANGUAGE=language)
@@ -58,7 +58,17 @@ class TestVarietyList:
             language
         ]
         assert item["ripening"]["slug"] == ripening.slug
-        assert item["cutting_price"] == 50.0
+        assert item["products"] == [
+            {
+                "kind": "cutting",
+                "unit": "pcs",
+                "price": 50.0,
+                "orderable": True,
+                "available": 3,
+                "stock_left": 3,
+                "reason": None,
+            }
+        ]
         assert item["main_photo"]["thumb"].startswith("http://testserver/")
         assert item["main_photo"]["thumb"].endswith(".webp")
         assert {"medium", "large", "width", "height"} <= set(item["main_photo"])
@@ -94,8 +104,11 @@ class TestVarietyList:
             24, ripening=RipeningPeriodFactory(), berry_color=BerryColorFactory()
         ):
             VarietyPhotoFactory.create_batch(2, variety=variety)
+            add_product(variety, "cutting", 10, stock=1)
+            add_product(variety, "sapling", 50)
 
-        with django_assert_max_num_queries(5):
+        # Count, varieties, photos, products and the sales windows.
+        with django_assert_max_num_queries(6):
             response = api_client.get(LIST_URL)
 
         assert len(response.json()["results"]) == 24
@@ -180,11 +193,22 @@ class TestVarietyFilters:
         assert list_slugs(api_client, frost_min=-20) == [tender.slug]
 
     def test_in_stock(self, api_client):
-        cutting = VarietyFactory(cutting_available=True)
-        sapling = VarietyFactory(sapling_available=True)
+        cutting = add_product(VarietyFactory(), "cutting", 10, stock=1).variety
+        sapling = add_product(VarietyFactory(), "sapling", 10, stock=2).variety
         none = VarietyFactory()
+        add_product(none, "cutting", 10)
+        reserved = add_product(VarietyFactory(), "cutting", 10, stock=1)
+        reserved.__class__.objects.filter(pk=reserved.pk).update(reserved=1)
+        add_product(VarietyFactory(), "cutting", 10, stock=1, is_active=False)
         assert set(list_slugs(api_client, in_stock="true")) == {cutting.slug, sapling.slug}
-        assert list_slugs(api_client, in_stock="false") == [none.slug]
+        assert len(list_slugs(api_client, in_stock="false")) == 3
+
+    def test_kind(self, api_client):
+        grapes = add_product(VarietyFactory(), "grapes", 80).variety
+        add_product(VarietyFactory(), "cutting", 10, stock=1)
+        add_product(VarietyFactory(), "grapes", 80, is_active=False)
+        assert list_slugs(api_client, kind="grapes") == [grapes.slug]
+        assert api_client.get(LIST_URL, {"kind": "wine"}).status_code == 400
 
     def test_featured(self, api_client):
         featured = VarietyFactory(is_featured=True)

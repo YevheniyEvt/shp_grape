@@ -31,6 +31,7 @@ import {
   updateQuery,
 } from "@/lib/catalog-query";
 import { formatNumber } from "@/lib/format";
+import { kindLabel, PRODUCT_KINDS } from "@/lib/products";
 import { cn } from "@/lib/utils";
 
 import { useCatalogNavigation } from "./use-catalog-navigation";
@@ -91,6 +92,22 @@ export function FiltersPanel({ query, options, basePath }: Props) {
         />
         {t("In stock only")}
       </label>
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-2 text-sm font-semibold">{t("Product type")}</legend>
+        {PRODUCT_KINDS.map((kind) => (
+          <label key={kind} className="flex cursor-pointer items-center gap-2 text-sm">
+            {/* One kind at a time: checking another replaces it, unchecking clears it. */}
+            <Checkbox
+              checked={query.kind === kind}
+              onCheckedChange={(checked) =>
+                navigate(updateQuery(query, { kind: checked === true ? kind : undefined }))
+              }
+            />
+            {kindLabel(t, kind)}
+          </label>
+        ))}
+      </fieldset>
 
       {DICTIONARY_FILTERS.map((name) =>
         options[name].length ? (

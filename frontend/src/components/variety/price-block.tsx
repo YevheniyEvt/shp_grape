@@ -1,54 +1,89 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { AddToCartButton, type CartProduct } from "@/components/cart/add-to-cart-button";
 import { QuantityInput } from "@/components/cart/quantity-input";
 import { useT } from "@/i18n/client";
-import type { ProductKind } from "@/lib/cart/cart";
 import { formatPrice } from "@/lib/format";
+import {
+  kindLabel,
+  perUnitLabel,
+  quantityLabel,
+  type Offer,
+  type ProductKind,
+} from "@/lib/products";
 import { cn } from "@/lib/utils";
 
-export type Offer = { kind: ProductKind; price: number | null; available: boolean };
+import { NotifyForm } from "./notify-form";
 
-/** Prices and availability; choose cuttings or saplings and a quantity, then add to the cart. */
+/** Short status of a product: in stock, "N left", out of stock or out of season. */
+function useOfferStatus() {
+  const { t } = useT();
+  return (offer: Offer): string => {
+    if (offer.orderable) {
+      return offer.stock_left !== null
+        ? t("%(left)s left", { left: quantityLabel(t, offer.stock_left, offer.unit) })
+        : t("in stock");
+    }
+    return offer.reason === "out_of_season" ? t("not in season") : t("out of stock");
+  };
+}
+
+/**
+ * Products of a variety: choose cuttings, saplings or grapes and a quantity (up to what is left),
+ * then add to the cart. A product out of stock offers a back-in-stock email instead.
+ */
 export function PriceBlock({ product, offers }: { product: CartProduct; offers: Offer[] }) {
-  const { t, locale } = useT();
-  const labels: Record<ProductKind, string> = { cutting: t("Cutting"), sapling: t("Sapling") };
-  const purchasable = offers.filter((offer) => offer.available && offer.price !== null);
-  const [kind, setKind] = useState<ProductKind | undefined>(purchasable[0]?.kind);
+  const { t, locale, href } = useT();
+  const status = useOfferStatus();
+  const [kind, setKind] = useState<ProductKind | undefined>(
+    (offers.find((offer) => offer.orderable) ?? offers[0])?.kind,
+  );
   const [quantity, setQuantity] = useState(1);
-  const selected = purchasable.find((offer) => offer.kind === kind);
+  const selected = offers.find((offer) => offer.kind === kind);
+
+  if (!offers.length) {
+    return (
+      <div className="grid gap-2 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10">
+        <p className="text-muted-foreground">{t("This variety is not available now.")}</p>
+        <Link href={href("/preorder")} className="font-medium text-primary hover:underline">
+          {t("Send a pre-order")}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-4 rounded-xl bg-card p-5 ring-1 ring-foreground/10">
       <div role="radiogroup" aria-label={t("Product type")} className="grid gap-2">
         {offers.map((offer) => {
-          const enabled = offer.available && offer.price !== null;
-          const checked = enabled && offer.kind === kind;
+          const checked = offer.kind === kind;
           return (
             <button
               key={offer.kind}
               type="button"
               role="radio"
               aria-checked={checked}
-              disabled={!enabled}
-              onClick={() => setKind(offer.kind)}
+              onClick={() => {
+                setKind(offer.kind);
+                setQuantity(1);
+              }}
               className={cn(
                 "flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition",
                 checked ? "border-primary bg-primary/5" : "hover:border-primary/50",
-                !enabled && "cursor-not-allowed opacity-60",
+                !offer.orderable && "text-muted-foreground",
               )}
             >
-              <span className="font-medium">{labels[offer.kind]}</span>
+              <span className="font-medium">{kindLabel(t, offer.kind)}</span>
               <span className="text-sm">
-                {offer.price !== null && (
-                  <span className="font-semibold">{formatPrice(offer.price, locale)}</span>
-                )}{" "}
+                <span className="font-semibold">{formatPrice(offer.price, locale)}</span>{" "}
+                {perUnitLabel(t, offer.unit)}{" "}
                 <span
-                  className={offer.available ? "text-accent-foreground" : "text-muted-foreground"}
+                  className={offer.orderable ? "text-accent-foreground" : "text-muted-foreground"}
                 >
-                  {offer.available ? t("in stock") : t("out of stock")}
+                  · {status(offer)}
                 </span>
               </span>
             </button>
@@ -56,9 +91,12 @@ export function PriceBlock({ product, offers }: { product: CartProduct; offers: 
         })}
       </div>
 
-      {selected && selected.price !== null && (
+      {selected?.orderable && (
         <div className="flex flex-wrap items-center gap-3 print:hidden">
-          <QuantityInput value={quantity} onChange={setQuantity} />
+          <QuantityInput value={quantity} onChange={setQuantity} max={selected.available} />
+          {selected.unit === "kg" && (
+            <span className="text-sm text-muted-foreground">{t("kg")}</span>
+          )}
           <span className="text-lg font-semibold" data-testid="total">
             {formatPrice(selected.price * quantity, locale)}
           </span>
@@ -71,8 +109,16 @@ export function PriceBlock({ product, offers }: { product: CartProduct; offers: 
           />
         </div>
       )}
-      {!purchasable.length && (
-        <p className="text-sm text-muted-foreground">{t("This variety is not available now.")}</p>
+      {selected?.reason === "out_of_stock" && (
+        <NotifyForm slug={product.slug} kind={selected.kind} />
+      )}
+      {selected?.reason === "out_of_season" && (
+        <p className="text-sm text-muted-foreground">
+          {t("Orders are not taken in this season.")}{" "}
+          <Link href={href("/preorder")} className="font-medium text-primary hover:underline">
+            {t("Send a pre-order")}
+          </Link>
+        </p>
       )}
     </div>
   );

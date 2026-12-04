@@ -1,4 +1,4 @@
-"""Admin of the catalog: varieties, photos, videos, prices, import and reference lists."""
+"""Admin of the catalog: varieties, photos, videos, products, import and reference lists."""
 
 from typing import Any
 
@@ -18,7 +18,7 @@ from unfold.widgets import UnfoldAdminFileFieldWidget, UnfoldBooleanWidget
 
 from apps.catalog import photo_import, pricelist, services
 from apps.catalog.models import Variety, VarietyPhoto, VarietyVideo
-from apps.catalog.resources import PRICE_COLUMNS, PriceResource, VarietyResource, import_template
+from apps.catalog.resources import VarietyResource, import_template
 from apps.catalog.selectors import DICTIONARY_MODELS, card_photos_prefetch
 from apps.core.admin import (
     AutoSlugAdminMixin,
@@ -32,6 +32,8 @@ from apps.core.admin import (
 )
 from apps.core.imports import XLSX, TableImportMixin
 from apps.core.responses import download
+from apps.inventory.admin import ProductInline, offers_summary
+from apps.inventory.selectors import active_products_prefetch
 
 
 class DictionaryAdmin(AutoSlugAdminMixin, SortableAdminMixin, TranslatedAdmin):
@@ -116,8 +118,9 @@ class VarietyAdmin(
 ):
     form = VarietyAdminForm
     details_permission = "edit_variety_details"
-    basic_fields = PRICE_COLUMNS
-    resource_classes = [PriceResource, VarietyResource]
+    # Prices and stock are in the products inline, which follows the product permissions.
+    basic_fields = ()
+    resource_classes = [VarietyResource]
 
     actions_list = [
         {
@@ -131,26 +134,21 @@ class VarietyAdmin(
             "items": ["download_template", "import_photos"],
         },
     ]
-    inlines = [VarietyPhotoInline, VarietyVideoInline]
+    inlines = [ProductInline, VarietyPhotoInline, VarietyVideoInline]
     list_display = [
         "thumbnail",
         "name",
         "ripening",
-        "cutting_price",
-        "cutting_available",
-        "sapling_price",
-        "sapling_available",
+        "offers",
         "is_featured",
         "is_published",
         "views_count",
     ]
     list_display_links = ["thumbnail", "name"]
-    list_editable = [*PRICE_COLUMNS, "is_featured", "is_published"]
+    list_editable = ["is_featured", "is_published"]
     list_filter = [
         "is_published",
         "is_featured",
-        "cutting_available",
-        "sapling_available",
         "ripening",
         "berry_color",
         "taste",
@@ -177,22 +175,17 @@ class VarietyAdmin(
                 ]
             },
         ),
-        (
-            _("Prices and availability"),
-            {
-                "fields": [
-                    ("cutting_price", "cutting_available"),
-                    ("sapling_price", "sapling_available"),
-                ]
-            },
-        ),
         (_("Description"), {"fields": ["description"]}),
         (_("Photos"), {"fields": ["upload_photos"]}),
         (_("Statistics"), {"fields": ["views_count", "created_at", "updated_at"]}),
     ]
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Variety]:
-        return super().get_queryset(request).prefetch_related(card_photos_prefetch())
+        return (
+            super()
+            .get_queryset(request)
+            .prefetch_related(card_photos_prefetch(), active_products_prefetch())
+        )
 
     def get_fieldsets(self, request: HttpRequest, obj: Any = None) -> list:
         fieldsets = super().get_fieldsets(request, obj)
@@ -211,6 +204,10 @@ class VarietyAdmin(
     def thumbnail(self, variety: Variety) -> str:
         photos = getattr(variety, "card_photos", None) or []
         return image_preview(photos[0].thumb.url if photos else None, size=60)
+
+    @admin.display(description=_("products"))
+    def offers(self, variety: Variety) -> str:
+        return offers_summary(variety.active_products)
 
     def save_related(self, request: HttpRequest, form, formsets, change) -> None:
         super().save_related(request, form, formsets, change)

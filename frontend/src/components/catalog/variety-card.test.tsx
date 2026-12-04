@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "@/i18n/client";
 
-import { makeVariety, t } from "./test-utils";
-import { cardOffer, VarietyCard } from "./variety-card";
+import { makeOffer, makeVariety, t } from "./test-utils";
+import { VarietyCard } from "./variety-card";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -49,9 +49,7 @@ describe("VarietyCard", () => {
       berry_weight_min: null,
       berry_weight_max: null,
       frost_resistance: null,
-      cutting_price: null,
-      sapling_price: null,
-      cutting_available: false,
+      products: [],
       is_featured: true,
     });
     renderCard(<VarietyCard variety={variety} href="/x" locale="en" t={t} />);
@@ -65,24 +63,15 @@ describe("VarietyCard", () => {
   });
 });
 
-describe("cardOffer", () => {
-  const base = {
-    cutting_price: 30,
-    cutting_available: true,
-    sapling_price: 120,
-    sapling_available: true,
-  };
-
-  it("prefers cuttings, then saplings", () => {
-    expect(cardOffer(base)).toEqual({ kind: "cutting", price: 30 });
-    expect(cardOffer({ ...base, cutting_available: false })).toEqual({
-      kind: "sapling",
-      price: 120,
-    });
-  });
-
-  it("needs a price and availability", () => {
-    expect(cardOffer({ ...base, cutting_price: null, sapling_available: false })).toBeNull();
-    expect(cardOffer({ ...base, cutting_available: false, sapling_price: null })).toBeNull();
-  });
+it("shows a kilogram price when the variety sells only grapes", () => {
+  renderCard(
+    <VarietyCard
+      variety={makeVariety({ products: [makeOffer({ kind: "grapes", price: 85 })] })}
+      href="/x"
+      locale="uk"
+      t={t}
+    />,
+  );
+  expect(plain(screen.getByText(/^from/).textContent)).toBe("from 85 ₴ per kg");
+  expect(screen.getByRole("button", { name: /Add to cart/ })).toBeEnabled();
 });

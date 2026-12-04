@@ -64,6 +64,20 @@ def navigation(request: HttpRequest) -> list[dict[str, Any]]:
             ],
         },
         {
+            "title": _("Inventory"),
+            "items": [
+                _item(_("Products and stock"), "inventory_2", "inventory.product", "low_stock"),
+                _item(_("Stock journal"), "receipt_long", "inventory.stockmovement"),
+                _item(_("Sales windows"), "date_range", "inventory.saleswindow"),
+                _item(
+                    _("Back-in-stock requests"),
+                    "notifications",
+                    "inventory.stocknotification",
+                    "waiting_notifications",
+                ),
+            ],
+        },
+        {
             "title": _("Content"),
             "items": [
                 _item(_("News"), "newspaper", "content.news"),

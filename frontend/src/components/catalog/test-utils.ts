@@ -1,5 +1,6 @@
 import { createTranslator } from "@/i18n/gettext";
 import type { Photo, VarietyDetail, VarietyListItem } from "@/lib/api/catalog";
+import type { Offer } from "@/lib/products";
 
 /** Translator without a catalog: returns the English msgids. */
 export const { t, nt } = createTranslator(null);
@@ -17,6 +18,21 @@ export function makePhoto(overrides: Partial<Photo> = {}): Photo {
   };
 }
 
+/** A product of a variety; in stock unless overridden. */
+export function makeOffer(overrides: Partial<Offer> = {}): Offer {
+  const kind = overrides.kind ?? "cutting";
+  return {
+    kind,
+    unit: kind === "grapes" ? "kg" : "pcs",
+    price: 30,
+    orderable: true,
+    available: overrides.orderable === false ? 0 : 50,
+    stock_left: null,
+    reason: null,
+    ...overrides,
+  };
+}
+
 export function makeVariety(overrides: Partial<VarietyListItem> = {}): VarietyListItem {
   return {
     id: 1,
@@ -30,10 +46,10 @@ export function makeVariety(overrides: Partial<VarietyListItem> = {}): VarietyLi
     berry_weight_min: 8,
     berry_weight_max: 10,
     frost_resistance: -23,
-    cutting_price: 30,
-    cutting_available: true,
-    sapling_price: 120,
-    sapling_available: false,
+    products: [
+      makeOffer({ kind: "cutting", price: 30, available: 50 }),
+      makeOffer({ kind: "sapling", price: 120, orderable: false, reason: "out_of_stock" }),
+    ],
     is_featured: false,
     ...overrides,
   };

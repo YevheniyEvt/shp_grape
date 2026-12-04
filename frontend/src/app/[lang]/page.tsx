@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { SeasonBanner } from "@/components/catalog/season-banner";
 import { VarietyCard } from "@/components/catalog/variety-card";
 import { JsonLd } from "@/components/common/json-ld";
 import { RichText } from "@/components/common/rich-text";
@@ -19,6 +20,7 @@ import { siteName } from "@/config/site";
 import { localBusiness } from "@/config/structured-data";
 import { localizePath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
+import { getSalesWindows } from "@/lib/api/catalog";
 import { getHome, getSiteSettings } from "@/lib/api/content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,7 +53,11 @@ function SectionHeader({
 
 export default async function HomePage() {
   const { t, locale } = await getTranslator();
-  const [home, settings] = await Promise.all([getHome(locale), getSiteSettings(locale)]);
+  const [home, settings, windows] = await Promise.all([
+    getHome(locale),
+    getSiteSettings(locale),
+    getSalesWindows(locale),
+  ]);
   const href = (path: string) => localizePath(path, locale);
   const name = siteName(settings.site_name, { t });
 
@@ -128,6 +134,7 @@ export default async function HomePage() {
       </section>
 
       <div className="mx-auto grid max-w-7xl gap-16 px-4 py-16">
+        <SeasonBanner windows={windows} t={t} locale={locale} href={href} />
         {(home.welcome || home.latest_news) && (
           <section className="grid gap-10 lg:grid-cols-3" aria-labelledby="about-vineyard">
             <div className={home.latest_news ? "lg:col-span-2" : "lg:col-span-3"}>

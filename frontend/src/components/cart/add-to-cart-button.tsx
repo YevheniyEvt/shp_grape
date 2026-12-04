@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 import type { ProductKind } from "@/lib/cart/cart";
 import { useCart } from "@/lib/cart/store";
+import { kindLabel, quantityLabel, unitOf } from "@/lib/products";
 
 export type CartProduct = { slug: string; name: string; image: string | null };
 
@@ -30,7 +31,6 @@ export function AddToCartButton({
   const { t, href } = useT();
   const router = useRouter();
   const add = useCart((state) => state.add);
-  const kindLabel = kind === "cutting" ? t("Cutting") : t("Sapling");
 
   return (
     <Button
@@ -38,7 +38,7 @@ export function AddToCartButton({
       onClick={() => {
         add({ ...product, kind, price, quantity });
         toast.success(t("Added to cart"), {
-          description: `${product.name} — ${kindLabel.toLowerCase()} × ${quantity}`,
+          description: `${product.name} — ${kindLabel(t, kind).toLowerCase()} × ${quantityLabel(t, quantity, unitOf(kind))}`,
           action: { label: t("Go to cart"), onClick: () => router.push(href("/cart")) },
         });
       }}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shp_grape\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 19:31+0200\n"
+"POT-Creation-Date: 2026-12-04 21:07+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,8 +23,7 @@ msgstr ""
 msgid "Add photos"
 msgstr ""
 
-msgid ""
-"Select several files at once; they are added after the existing photos."
+msgid "Select several files at once; they are added after the existing photos."
 msgstr ""
 
 msgid "ZIP archive"
@@ -53,9 +52,6 @@ msgstr ""
 msgid "Characteristics"
 msgstr ""
 
-msgid "Prices and availability"
-msgstr ""
-
 msgid "Description"
 msgstr ""
 
@@ -66,6 +62,9 @@ msgid "Statistics"
 msgstr ""
 
 msgid "photo"
+msgstr ""
+
+msgid "products"
 msgstr ""
 
 msgid "Download PDF"
@@ -183,6 +182,12 @@ msgstr ""
 msgid "in stock"
 msgstr ""
 
+msgid "product type"
+msgstr ""
+
+msgid "Varieties that sell this type, e.g. `grapes`."
+msgstr ""
+
 msgid "featured"
 msgstr ""
 
@@ -202,9 +207,6 @@ msgid "pulp consistencies"
 msgstr ""
 
 msgid "tastes"
-msgstr ""
-
-msgid "In UAH."
 msgstr ""
 
 msgid "alternative names"
@@ -247,18 +249,6 @@ msgid "Lowest tolerated temperature, e.g. -23."
 msgstr ""
 
 msgid "description"
-msgstr ""
-
-msgid "cutting price"
-msgstr ""
-
-msgid "cuttings available"
-msgstr ""
-
-msgid "sapling price"
-msgstr ""
-
-msgid "saplings available"
 msgstr ""
 
 msgid "Shown on the home page."
@@ -359,6 +349,9 @@ msgid "Cutting, UAH"
 msgstr ""
 
 msgid "Sapling, UAH"
+msgstr ""
+
+msgid "Grapes, UAH/kg"
 msgstr ""
 
 #, python-format
@@ -572,6 +565,21 @@ msgstr ""
 msgid "Growth vigour"
 msgstr ""
 
+msgid "Inventory"
+msgstr ""
+
+msgid "Products and stock"
+msgstr ""
+
+msgid "Stock journal"
+msgstr ""
+
+msgid "Sales windows"
+msgstr ""
+
+msgid "Back-in-stock requests"
+msgstr ""
+
 msgid "Albums"
 msgstr ""
 
@@ -629,6 +637,15 @@ msgid "Sum"
 msgstr ""
 
 msgid "Ordered, pcs"
+msgstr ""
+
+msgid "Product"
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
+msgid "Reserved"
 msgstr ""
 
 msgid "Views"
@@ -904,6 +921,283 @@ msgid_plural "entries"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "free"
+msgstr ""
+
+msgid "stock"
+msgstr ""
+
+msgid "running low"
+msgstr ""
+
+msgid "out of stock"
+msgstr ""
+
+msgid "Receipt: goods arrived"
+msgstr ""
+
+msgid "Write-off: goods lost or spoiled"
+msgstr ""
+
+msgid "Stocktaking: set the counted quantity"
+msgstr ""
+
+msgid "operation"
+msgstr ""
+
+msgid "quantity"
+msgstr ""
+
+msgid "comment"
+msgstr ""
+
+msgid "The quantity must be positive."
+msgstr ""
+
+msgid "Table"
+msgstr ""
+
+msgid ""
+"Download the stock table, fill “receive” (goods arrived) or “count” "
+"(stocktaking), change prices if needed and upload it."
+msgstr ""
+
+msgid "Only check the table"
+msgstr ""
+
+msgid "Shows what would change. Untick and choose the file again to apply it."
+msgstr ""
+
+msgid "Change stock"
+msgstr ""
+
+msgid "The stock is updated."
+msgstr ""
+
+#, python-format
+msgid "Change stock: %(product)s"
+msgstr ""
+
+msgid "Download the stock table"
+msgstr ""
+
+msgid "Upload the stock table"
+msgstr ""
+
+msgid "Nothing was changed: fix the errors and try again."
+msgstr ""
+
+#, python-format
+msgid "%d change can be applied."
+msgid_plural "%d changes can be applied."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%d change applied."
+msgid_plural "%d changes applied."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(variety)s is back in stock"
+msgstr ""
+
+msgid "cutting"
+msgstr ""
+
+msgid "sapling"
+msgstr ""
+
+msgid "grapes"
+msgstr ""
+
+msgid "pcs"
+msgstr ""
+
+msgid "kg"
+msgstr ""
+
+msgid "type"
+msgstr ""
+
+msgid "price, UAH"
+msgstr ""
+
+msgid "Per piece, or per kilogram for grapes."
+msgstr ""
+
+msgid "on sale"
+msgstr ""
+
+msgid "Inactive products are not shown on the site."
+msgstr ""
+
+msgid "on hand"
+msgstr ""
+
+msgid "Physically in stock."
+msgstr ""
+
+msgid "reserved"
+msgstr ""
+
+msgid "Promised to placed orders."
+msgstr ""
+
+msgid "low stock threshold"
+msgstr ""
+
+msgid "At or below this number the site shows \"N left\" and the admin warns."
+msgstr ""
+
+msgid "product"
+msgstr ""
+
+msgid "receipt"
+msgstr ""
+
+msgid "reserve"
+msgstr ""
+
+msgid "release of a reserve"
+msgstr ""
+
+msgid "shipment"
+msgstr ""
+
+msgid "return"
+msgstr ""
+
+msgid "write-off"
+msgstr ""
+
+msgid "stocktaking"
+msgstr ""
+
+msgid "on hand change"
+msgstr ""
+
+msgid "reserved change"
+msgstr ""
+
+msgid "user"
+msgstr ""
+
+msgid "stock movement"
+msgstr ""
+
+msgid "stock movements"
+msgstr ""
+
+msgid "opens on"
+msgstr ""
+
+msgid "closes on"
+msgstr ""
+
+msgid "The last day of sales."
+msgstr ""
+
+msgid "banner text"
+msgstr ""
+
+msgid "Shown on the site while the window is open or upcoming."
+msgstr ""
+
+msgid "sales window"
+msgstr ""
+
+msgid "sales windows"
+msgstr ""
+
+msgid "The window cannot close before it opens."
+msgstr ""
+
+msgid "language"
+msgstr ""
+
+msgid "notified at"
+msgstr ""
+
+msgid "back-in-stock request"
+msgstr ""
+
+msgid "back-in-stock requests"
+msgstr ""
+
+#, python-format
+msgid "Not enough %(product)s on hand."
+msgstr ""
+
+#, python-format
+msgid "%(product)s has no such reserve."
+msgstr ""
+
+#, python-format
+msgid "Only %(count)d of %(product)s can be reserved."
+msgstr ""
+
+#, python-format
+msgid "Only %(count)d of %(product)s is free to write off."
+msgstr ""
+
+#, python-format
+msgid "%(reserved)d of %(product)s are reserved for orders: cancel them first."
+msgstr ""
+
+msgid "Upload an XLSX or CSV file."
+msgstr ""
+
+#, python-format
+msgid "The file must have the columns: %(names)s."
+msgstr ""
+
+#, python-format
+msgid "The file may have at most %(count)d rows."
+msgstr ""
+
+#, python-format
+msgid "Unknown type “%(value)s”. Allowed: %(allowed)s."
+msgstr ""
+
+msgid "The product is repeated in the file."
+msgstr ""
+
+msgid "Fill either “receive” or “count”, not both."
+msgstr ""
+
+msgid "“receive” must be positive."
+msgstr ""
+
+msgid "“count” cannot be negative."
+msgstr ""
+
+msgid "A new product needs a price."
+msgstr ""
+
+msgid "Import from a file"
+msgstr ""
+
+msgid "Stock"
+msgstr ""
+
+#, python-format
+msgid "%(variety_name)s (%(kind)s) is back in stock."
+msgstr ""
+
+msgid "Order it on the site"
+msgstr ""
+
+msgid ""
+"You asked us to tell you when it is available. We send this message only "
+"once."
+msgstr ""
+
+#, python-brace-format
+msgid "Nothing was changed: {error}"
+msgstr ""
+
 #, python-format
 msgid "%(count)d entry marked as «%(status)s»."
 msgid_plural "%(count)d entries marked as «%(status)s»."
@@ -998,12 +1292,6 @@ msgstr ""
 msgid "Message from the website: %(subject)s"
 msgstr ""
 
-msgid "cutting"
-msgstr ""
-
-msgid "sapling"
-msgstr ""
-
 msgid "phone call"
 msgstr ""
 
@@ -1016,12 +1304,8 @@ msgstr ""
 msgid "phone"
 msgstr ""
 
-msgid "language"
-msgstr ""
-
 msgid ""
-"Language of the site when the request was sent; the customer's emails use "
-"it."
+"Language of the site when the request was sent; the customer's emails use it."
 msgstr ""
 
 msgid "new"
@@ -1072,10 +1356,7 @@ msgstr ""
 msgid "variety name"
 msgstr ""
 
-msgid "type"
-msgstr ""
-
-msgid "quantity"
+msgid "unit"
 msgstr ""
 
 msgid "unit price, UAH"
@@ -1188,8 +1469,30 @@ msgstr ""
 msgid "Already on the site"
 msgstr ""
 
+msgid "Running low"
+msgstr ""
+
 msgid "Most ordered in 30 days"
 msgstr ""
 
 msgid "Most viewed varieties"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+#, python-format
+msgid "Row %(line)s"
+msgstr ""
+
+msgid "New products"
+msgstr ""
+
+msgid "Changed prices or sale status"
+msgstr ""
+
+msgid "Receipts"
+msgstr ""
+
+msgid "Stocktaking"
 msgstr ""

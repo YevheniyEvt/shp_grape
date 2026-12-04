@@ -3,7 +3,7 @@ Demo orders, a pre-order and a contact message (`manage.py seed_demo`).
 
 All people and contacts are invented. Demo orders have numbers starting with `DEMO-`; the pre-order
 and the message use reserved `example.com` addresses, so they are found again and never mixed up
-with real requests. No emails are sent.
+with real requests. No emails are sent. The orders reserve or ship stock like real ones.
 """
 
 from dataclasses import dataclass
@@ -12,6 +12,7 @@ from decimal import Decimal
 from django.db import transaction
 
 from apps.catalog.models import Variety
+from apps.orders import services
 from apps.orders.models import ContactMessage, Order, OrderItem, PreOrder
 
 DEMO_PREORDER_EMAIL = "demo-preorder@example.com"
@@ -105,6 +106,8 @@ def seed_orders() -> list[str]:
             )
             for item in items
         )
+        # The new order reserves its goods, the shipped one has taken them from the stock.
+        services.sync_order_stock(order)
         created.append(order.number)
     if not PreOrder.objects.filter(email=DEMO_PREORDER_EMAIL).exists():
         PreOrder.objects.create(**DEMO_PREORDER)
@@ -115,9 +118,13 @@ def seed_orders() -> list[str]:
     return created
 
 
+@transaction.atomic
 def delete_demo_orders() -> int:
-    """Delete only the demo orders, pre-order and message."""
+    """Delete only the demo orders (giving their goods back), pre-order and message."""
     numbers = [fields["number"] for fields, _items in DEMO_ORDERS]
+    for order in Order.objects.filter(number__in=numbers):
+        order.status = Order.Status.CANCELLED
+        services.sync_order_stock(order)
     deleted = Order.objects.filter(number__in=numbers).delete()[0]
     deleted += PreOrder.objects.filter(email=DEMO_PREORDER_EMAIL).delete()[0]
     deleted += ContactMessage.objects.filter(email=DEMO_MESSAGE_EMAIL).delete()[0]

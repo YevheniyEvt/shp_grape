@@ -28,6 +28,8 @@ from apps.catalog.models import (
     VarietyPhoto,
     VarietyVideo,
 )
+from apps.inventory import services as stock
+from apps.inventory.models import Product
 
 PHOTOS_DIR = settings.BASE_DIR / "fixtures" / "demo" / "photos"
 PHOTO_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp"})
@@ -62,12 +64,21 @@ class DemoVideo:
 
 
 @dataclass(frozen=True)
+class DemoProduct:
+    kind: str
+    price: Decimal
+    # Received when the product is created; the demo orders then reserve or ship part of it.
+    stock: int
+
+
+@dataclass(frozen=True)
 class DemoVariety:
     slug: str
     # Translated and plain model fields, passed to `Variety(...)` as is.
     fields: dict[str, Any]
     # Reference-list field -> slug of the value (see `catalog/0003_default_dictionaries`).
     dictionaries: dict[str, str]
+    products: tuple[DemoProduct, ...] = ()
     photo_count: int = 0
     videos: tuple[DemoVideo, ...] = field(default_factory=tuple)
 
@@ -106,12 +117,13 @@ DEMO_VARIETIES: tuple[DemoVariety, ...] = (
             "disease_susceptibility_min": _d("2.5"),
             "disease_susceptibility_max": _d("3"),
             "frost_resistance": -23,
-            "cutting_price": _d("30"),
-            "cutting_available": True,
-            "sapling_price": _d("120"),
-            "sapling_available": True,
             "is_featured": True,
         },
+        products=(
+            DemoProduct("cutting", _d("30"), 40),
+            DemoProduct("sapling", _d("120"), 3),
+            DemoProduct("grapes", _d("80"), 25),
+        ),
         dictionaries={
             "ripening": "duzhe-rannii",
             "berry_color": "fioletovyi",
@@ -158,11 +170,11 @@ DEMO_VARIETIES: tuple[DemoVariety, ...] = (
             "disease_susceptibility_min": _d("3"),
             "disease_susceptibility_max": _d("3.5"),
             "frost_resistance": -21,
-            "cutting_price": _d("25"),
-            "cutting_available": True,
-            "sapling_price": _d("100"),
-            "sapling_available": False,
         },
+        products=(
+            DemoProduct("cutting", _d("25"), 30),
+            DemoProduct("sapling", _d("100"), 0),
+        ),
         dictionaries={
             "ripening": "rannii",
             "berry_color": "zhovtyi",
@@ -191,11 +203,12 @@ DEMO_VARIETIES: tuple[DemoVariety, ...] = (
             "disease_susceptibility_min": _d("2"),
             "disease_susceptibility_max": _d("2.5"),
             "frost_resistance": -24,
-            "cutting_price": _d("35"),
-            "cutting_available": False,
-            "sapling_price": _d("140"),
-            "sapling_available": True,
         },
+        products=(
+            DemoProduct("cutting", _d("35"), 0),
+            DemoProduct("sapling", _d("140"), 12),
+            DemoProduct("grapes", _d("90"), 0),
+        ),
         dictionaries={
             "ripening": "serednii",
             "berry_color": "chervonyi",
@@ -220,11 +233,11 @@ DEMO_VARIETIES: tuple[DemoVariety, ...] = (
             "disease_susceptibility_min": _d("3.5"),
             "disease_susceptibility_max": _d("4"),
             "frost_resistance": -20,
-            "cutting_price": _d("40"),
-            "cutting_available": False,
-            "sapling_price": _d("160"),
-            "sapling_available": False,
         },
+        products=(
+            DemoProduct("cutting", _d("40"), 0),
+            DemoProduct("sapling", _d("160"), 0),
+        ),
         dictionaries={
             "ripening": "piznii",
             "berry_color": "synii",
@@ -255,11 +268,11 @@ DEMO_VARIETIES: tuple[DemoVariety, ...] = (
             "disease_susceptibility_min": _d("2"),
             "disease_susceptibility_max": _d("3"),
             "frost_resistance": -26,
-            "cutting_price": _d("20"),
-            "cutting_available": True,
-            "sapling_price": _d("90"),
-            "sapling_available": True,
         },
+        products=(
+            DemoProduct("cutting", _d("20"), 50),
+            DemoProduct("sapling", _d("90"), 15),
+        ),
         dictionaries={
             "ripening": "ranno-serednii",
             "berry_color": "bilyi",
@@ -375,6 +388,13 @@ def _add_photos(variety: Variety, item: DemoVariety, photos_dir: Path) -> int:
     return len(sources)
 
 
+def _add_products(variety: Variety, item: DemoVariety) -> None:
+    for demo in item.products:
+        product = Product.objects.create(variety=variety, kind=demo.kind, price=demo.price)
+        if demo.stock:
+            stock.receive(product, demo.stock, comment="Demo data")
+
+
 def _add_videos(variety: Variety, item: DemoVariety) -> None:
     for order, video in enumerate(item.videos):
         VarietyVideo.objects.create(
@@ -399,6 +419,7 @@ def seed_varieties(photos_dir: Path = PHOTOS_DIR) -> SeedReport:
             continue
         with transaction.atomic():
             variety = _create_variety(item)
+            _add_products(variety, item)
             report.photos += _add_photos(variety, item, photos_dir)
             _add_videos(variety, item)
         report.created.append(item.slug)
