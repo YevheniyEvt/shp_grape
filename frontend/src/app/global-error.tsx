@@ -22,7 +22,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
           minHeight: "100vh",
           display: "grid",
           placeItems: "center",
-          background: "#faf7f0",
+          background: "#f9fbf7",
           color: "#2b2233",
           fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
         }}
