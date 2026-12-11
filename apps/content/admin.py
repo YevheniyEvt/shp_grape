@@ -6,7 +6,6 @@ from django.contrib import admin
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from solo.admin import SingletonModelAdmin
 
 from apps.catalog.admin import MultipleImageField
 from apps.content import services
@@ -24,6 +23,7 @@ from apps.content.models import (
 from apps.content.resources import ArticleResource, NewsResource
 from apps.core.admin import (
     AutoSlugAdminMixin,
+    SingletonAdmin,
     SortableAdminMixin,
     SortableTranslatedInline,
     TranslatedAdmin,
@@ -41,7 +41,7 @@ def upload_field() -> MultipleImageField:
 
 
 @admin.register(SiteSettings)
-class SiteSettingsAdmin(TranslatedAdmin, SingletonModelAdmin):
+class SiteSettingsAdmin(TranslatedAdmin, SingletonAdmin):
     fieldsets = [
         (_("Site"), {"fields": ["site_name", "tagline", "welcome", "hero_image", "hero_preview"]}),
         (

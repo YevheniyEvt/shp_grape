@@ -9,6 +9,7 @@ from apps.catalog import demo as catalog_demo
 from apps.content import demo as content_demo
 from apps.core.services import ensure_manager, ensure_superuser
 from apps.inventory import demo as inventory_demo
+from apps.notifications import demo as notifications_demo
 from apps.orders import demo as orders_demo
 
 
@@ -56,6 +57,8 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS("Grape sales window created"))
         content = content_demo.seed_content()
         self.stdout.write(self.style.SUCCESS(f"Content objects created: {len(content.created)}"))
+        if recipient := notifications_demo.seed_recipient():
+            self.stdout.write(self.style.SUCCESS(f"Notification recipient created: {recipient}"))
         orders = orders_demo.seed_orders()
         self.stdout.write(self.style.SUCCESS(f"Orders and requests created: {len(orders)}"))
         self._ensure_superuser()

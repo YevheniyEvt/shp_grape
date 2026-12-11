@@ -17,7 +17,7 @@ from apps.inventory.tests.factories import (
     StockNotificationFactory,
     add_product,
 )
-from apps.orders import emails as order_emails
+from apps.notifications.models import MailSettings
 
 pytestmark = pytest.mark.django_db
 
@@ -73,13 +73,14 @@ def test_no_email_when_the_stock_is_gone_again_or_the_product_is_hidden():
     assert mail.outbox == []
 
 
-def test_failed_email_stays_waiting(monkeypatch):
+def test_requests_wait_while_back_in_stock_emails_are_off():
     product = add_product(VarietyFactory(), "cutting", 10, stock=1)
     StockNotificationFactory(product=product)
-    monkeypatch.setattr(emails, "send", lambda *args, **kwargs: False)
+    MailSettings.objects.update_or_create(pk=1, defaults={"customer_back_in_stock": False})
+
     assert emails.send_back_in_stock(product.pk) == 0
     assert StockNotification.objects.get().notified_at is None
-    assert order_emails.send is not emails.send
+    assert mail.outbox == []
 
 
 def test_sales_windows_api(api_client):

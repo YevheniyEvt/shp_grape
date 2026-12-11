@@ -34,6 +34,10 @@ logs:
 run:
     {{manage}} runserver
 
+# Run the background task worker (needed when TASKS_BACKEND is the database queue)
+worker:
+    {{manage}} db_worker
+
 # Run the Next.js development server
 front:
     cd frontend; npm run dev

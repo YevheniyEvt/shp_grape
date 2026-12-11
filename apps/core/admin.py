@@ -13,6 +13,7 @@ from django.http import HttpRequest, HttpResponse
 from django.utils.html import format_html
 from modeltranslation.admin import TabbedTranslationAdmin, TranslationTabularInline
 from simple_history.admin import SimpleHistoryAdmin
+from solo.admin import SingletonModelAdmin
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
@@ -63,6 +64,18 @@ class BaseAdmin(ModelAdmin):
 
 class TranslatedAdmin(BaseAdmin, TabbedTranslationAdmin):
     """Admin of a translated model: a tab per language."""
+
+
+class SingletonAdmin(SingletonModelAdmin):
+    """
+    django-solo admin with the unfold templates.
+
+    solo's own templates replace the object tools with plain Django links, which overlap
+    the unfold detail actions; the singleton breadcrumbs are not needed in unfold.
+    """
+
+    change_form_template = "admin/change_form.html"
+    object_history_template = "admin/object_history.html"
 
 
 class AutoSlugAdminMixin:

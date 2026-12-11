@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shp_grape\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:07+0200\n"
+"POT-Creation-Date: 2026-12-11 21:35+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -587,6 +587,18 @@ msgid "Pages"
 msgstr ""
 
 msgid "Useful links"
+msgstr ""
+
+msgid "Mail"
+msgstr ""
+
+msgid "Mail settings"
+msgstr ""
+
+msgid "Recipients"
+msgstr ""
+
+msgid "Failed emails"
 msgstr ""
 
 msgid "Access"
@@ -1194,6 +1206,216 @@ msgid ""
 "once."
 msgstr ""
 
+msgid "New order (staff)"
+msgstr ""
+
+msgid "Order confirmation"
+msgstr ""
+
+msgid "Order status change"
+msgstr ""
+
+msgid "New pre-order"
+msgstr ""
+
+msgid "Contact form message"
+msgstr ""
+
+msgid "Back in stock"
+msgstr ""
+
+msgid "password"
+msgstr ""
+
+msgid "Leave empty to keep the saved password."
+msgstr ""
+
+msgid "saved"
+msgstr ""
+
+msgid "not set"
+msgstr ""
+
+msgid "A Gmail app password has 16 letters. Copy it from the Google page."
+msgstr ""
+
+msgid "How to send from Gmail:"
+msgstr ""
+
+msgid "Turn on 2-Step Verification in the Google account."
+msgstr ""
+
+msgid "Create an app password on the page"
+msgstr ""
+
+msgid "App passwords"
+msgstr ""
+
+msgid ""
+"Enter the Gmail address as the login and the 16 letters as the password."
+msgstr ""
+
+msgid "Save, then press «Send a test email»."
+msgstr ""
+
+msgid "Mailbox"
+msgstr ""
+
+msgid "Emails to customers"
+msgstr ""
+
+msgid "Send a test email"
+msgstr ""
+
+msgid "Add an email to your user or a recipient first."
+msgstr ""
+
+#, python-format
+msgid "The test email is sent to %(email)s."
+msgstr ""
+
+msgid "Notify about"
+msgstr ""
+
+msgid ""
+"The server did not accept the login or the password. For Gmail use an app "
+"password, not the account password."
+msgstr ""
+
+msgid ""
+"The server closed the connection. Check the login and the password (for "
+"Gmail an app password of 16 letters) and the encryption."
+msgstr ""
+
+msgid "The server refused the recipient address."
+msgstr ""
+
+msgid "The server refused the sender address. For Gmail leave it empty."
+msgstr ""
+
+msgid ""
+"The encryption does not match the port: STARTTLS uses 587, SSL uses 465."
+msgstr ""
+
+msgid "The SMTP server name is not found. Check the server address."
+msgstr ""
+
+msgid ""
+"Cannot connect to the SMTP server. Check the server, the port and the "
+"encryption."
+msgstr ""
+
+msgid "The email could not be sent."
+msgstr ""
+
+msgid "STARTTLS (port 587)"
+msgstr ""
+
+msgid "SSL (port 465)"
+msgstr ""
+
+msgid "none"
+msgstr ""
+
+msgid "new order"
+msgstr ""
+
+msgid "new pre-order"
+msgstr ""
+
+msgid "contact form message"
+msgstr ""
+
+msgid "order confirmation"
+msgstr ""
+
+msgid "order status change"
+msgstr ""
+
+msgid "back in stock"
+msgstr ""
+
+msgid "SMTP server"
+msgstr ""
+
+msgid "port"
+msgstr ""
+
+msgid "encryption"
+msgstr ""
+
+msgid "login"
+msgstr ""
+
+msgid "For Gmail: the full Gmail address."
+msgstr ""
+
+msgid "For Gmail: an app password (16 letters), not the account password."
+msgstr ""
+
+msgid "sender name"
+msgstr ""
+
+msgid "Shown to recipients, e.g. the site name."
+msgstr ""
+
+msgid "sender address"
+msgstr ""
+
+msgid "Leave empty to send from the login address (required by Gmail)."
+msgstr ""
+
+msgid "order status changes"
+msgstr ""
+
+msgid "Confirmed, shipped and cancelled orders."
+msgstr ""
+
+msgid "mail settings"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "orders"
+msgstr ""
+
+msgid "pre-orders"
+msgstr ""
+
+msgid "contact form messages"
+msgstr ""
+
+msgid "recipient"
+msgstr ""
+
+msgid "recipients"
+msgstr ""
+
+msgid "time"
+msgstr ""
+
+msgid "attempts"
+msgstr ""
+
+msgid "error"
+msgstr ""
+
+msgid "failed email"
+msgstr ""
+
+msgid "failed emails"
+msgstr ""
+
+msgid "Fill in the login and the password first."
+msgstr ""
+
+msgid "Test email from the website"
+msgstr ""
+
+msgid "The mail settings work: the website can send emails."
+msgstr ""
+
 #, python-brace-format
 msgid "Nothing was changed: {error}"
 msgstr ""
@@ -1277,11 +1499,15 @@ msgid "Orders: %(numbers)s"
 msgstr ""
 
 #, python-format
+msgid "New order %(number)s"
+msgstr ""
+
+#, python-format
 msgid "Order %(number)s"
 msgstr ""
 
 #, python-format
-msgid "New order %(number)s"
+msgid "Order %(number)s: %(status)s"
 msgstr ""
 
 #, python-format
@@ -1347,9 +1573,6 @@ msgstr ""
 msgid "Visible only in the admin."
 msgstr ""
 
-msgid "orders"
-msgstr ""
-
 msgid "Can edit every field of an order"
 msgstr ""
 
@@ -1375,9 +1598,6 @@ msgid "Varieties, types and quantities in free form."
 msgstr ""
 
 msgid "pre-order"
-msgstr ""
-
-msgid "pre-orders"
 msgstr ""
 
 msgid "Can edit every field of a pre-order"
@@ -1442,7 +1662,18 @@ msgid ""
 "and arrange the delivery."
 msgstr ""
 
-msgid "New pre-order"
+#, python-format
+msgid "Your order %(number)s is confirmed. We are preparing it for shipping."
+msgstr ""
+
+#, python-format
+msgid "Your order %(number)s has been shipped."
+msgstr ""
+
+#, python-format
+msgid ""
+"Your order %(number)s has been cancelled. If this is unexpected, please "
+"reply to this email or call us."
 msgstr ""
 
 msgid "Some items in your cart have changed. Please check the cart."

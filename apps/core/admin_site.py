@@ -89,6 +89,14 @@ def navigation(request: HttpRequest) -> list[dict[str, Any]]:
             ],
         },
         {
+            "title": _("Mail"),
+            "items": [
+                _item(_("Mail settings"), "mail", "notifications.mailsettings"),
+                _item(_("Recipients"), "group", "notifications.notificationrecipient"),
+                _item(_("Failed emails"), "error", "notifications.emailfailure"),
+            ],
+        },
+        {
             "title": _("Access"),
             "items": [
                 _item(_("Users"), "person", "auth.user"),
