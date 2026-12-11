@@ -1,0 +1,6 @@
+{% extends "orders/email/_base.html" %}{% load i18n %}
+{% block content %}
+<h1 style="font-size:20px;margin:0 0 8px;">{% blocktranslate with name=order.full_name %}Hello, {{ name }}!{% endblocktranslate %}</h1>
+<p style="font-size:14px;">{% if status == "confirmed" %}{% blocktranslate with number=order.number %}Your order {{ number }} is confirmed. We are preparing it for shipping.{% endblocktranslate %}{% elif status == "shipped" %}{% blocktranslate with number=order.number %}Your order {{ number }} has been shipped.{% endblocktranslate %}{% else %}{% blocktranslate with number=order.number %}Your order {{ number }} has been cancelled. If this is unexpected, please reply to this email or call us.{% endblocktranslate %}{% endif %}</p>
+{% include "orders/email/_items.html" %}
+{% endblock %}

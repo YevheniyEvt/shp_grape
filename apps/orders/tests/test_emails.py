@@ -3,6 +3,8 @@ from unittest import mock
 import pytest
 from django.core import mail
 
+from apps.notifications import tasks
+from apps.notifications.models import EmailFailure
 from apps.orders import emails
 from apps.orders.tests.factories import (
     ContactMessageFactory,
@@ -93,16 +95,14 @@ def test_no_owner_email_no_messages():
     assert mail.outbox == []
 
 
-def test_failed_email_is_logged_not_raised(owner_email, caplog):
+def test_failed_email_is_recorded_not_raised(owner_email, caplog):
     contact = ContactMessageFactory()
-    with mock.patch.object(emails.EmailMultiAlternatives, "send", side_effect=OSError("smtp")):
-        assert not emails.send(
-            "orders/email/contact_owner",
-            owner_email,
-            "uk",
-            lambda: "subject",
-            {"message": contact, "admin_url": ""},
-        )
-    assert "Failed to send the orders/email/contact_owner email" in caplog.text
-    # No personal data in the log.
+    with mock.patch.object(tasks.EmailMultiAlternatives, "send", side_effect=OSError("smtp")):
+        emails.send_contact_email(contact.pk)
+
+    failure = EmailFailure.objects.get()
+    assert failure.event == "orders/email/contact_owner"
+    assert "Failed to send the orders/email/contact_owner email: OSError" in caplog.text
+    # No personal data in the log or the journal.
     assert "petro@example.com" not in caplog.text
+    assert owner_email not in caplog.text + failure.error
