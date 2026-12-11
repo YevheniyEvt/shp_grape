@@ -5,7 +5,8 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
 from apps.inventory.models import Product, StockNotification
-from apps.orders.emails import send
+from apps.notifications import services as notifications
+from apps.notifications.models import CustomerEvent, MailSettings
 
 
 def product_url(product: Product, language: str) -> str:
@@ -17,8 +18,11 @@ def send_back_in_stock(product_id: int) -> int:
     """
     Email everyone waiting for the product, if it still has free stock; returns the number sent.
 
-    Each request is answered once: a sent one is marked and a new request can follow it.
+    Each request is answered once: a queued one is marked and a new request can follow it.
+    While these emails are turned off in the mail settings, the requests wait.
     """
+    if not MailSettings.get_solo().customer_back_in_stock:
+        return 0
     product = Product.objects.select_related("variety").filter(pk=product_id).first()
     if product is None or not product.is_active or product.available <= 0:
         return 0
@@ -32,7 +36,8 @@ def send_back_in_stock(product_id: int) -> int:
                 "kind": product.get_kind_display(),
                 "url": product_url(product, notification.language),
             }
-        ok = send(
+        ok = notifications.notify_customer(
+            CustomerEvent.BACK_IN_STOCK,
             "inventory/email/back_in_stock",
             notification.email,
             notification.language,

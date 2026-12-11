@@ -27,6 +27,7 @@ pytestmark = pytest.mark.django_db
 
 roles = importlib.import_module("apps.core.migrations.0002_default_roles")
 inventory_roles = importlib.import_module("apps.core.migrations.0003_inventory_roles")
+mail_roles = importlib.import_module("apps.core.migrations.0004_notifications_roles")
 
 
 @pytest.fixture(autouse=True)
@@ -34,6 +35,7 @@ def _groups():
     # Transactional tests of other modules may have flushed the rows of the migration.
     roles.create_roles(apps, None)
     inventory_roles.add_permissions(apps, None)
+    mail_roles.add_permissions(apps, None)
 
 
 def login(client, django_user_model, group: str):
@@ -283,6 +285,9 @@ def test_manager_processes_messages(manager):
         "content_sitesettings",
         "auth_user",
         "auth_group",
+        "notifications_mailsettings",
+        "notifications_notificationrecipient",
+        "notifications_emailfailure",
     ],
 )
 def test_manager_does_not_see_content_and_users(manager, model):
@@ -385,6 +390,22 @@ def test_owner_imports_news(owner):
     assert (news.title_uk, news.is_published) == ("Нова", False)
     assert news.published_at.isoformat() == "2025-12-31"
     assert News.objects.get(slug="druha").published_at.isoformat() == "2026-01-02"
+
+
+def test_owner_sets_up_the_mail(owner):
+    assert (
+        owner.get(url("notifications_mailsettings", "changelist"), follow=True).status_code == 200
+    )
+    assert owner.get(url("notifications_notificationrecipient", "add")).status_code == 200
+    assert owner.get(url("notifications_emailfailure", "changelist")).status_code == 200
+    html = owner.get(reverse("admin:index")).content.decode()
+    assert url("notifications_notificationrecipient", "changelist") in html
+
+
+def test_mail_permissions_go_away_with_the_migration():
+    mail_roles.remove_permissions(apps, None)
+    owner = Group.objects.get(name=roles.OWNER)
+    assert not owner.permissions.filter(content_type__app_label="notifications").exists()
 
 
 def test_owner_does_not_manage_users(owner):

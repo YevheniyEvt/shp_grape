@@ -9,6 +9,10 @@ import { getSitemapEntries } from "@/lib/api/content";
 import { plainText } from "@/lib/format";
 import { staticParams } from "@/lib/known-slugs";
 
+// Every slug is prerendered without <Suspense> (see the page below), so the dev validation of
+// instant navigation, which wants `params` read inside <Suspense>, does not apply here.
+export const instant = false;
+
 export async function generateStaticParams() {
   return staticParams(await getSitemapEntries(), "varieties");
 }

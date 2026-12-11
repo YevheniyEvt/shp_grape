@@ -130,13 +130,19 @@ def sync_order_stock(order: Order, *, user=None) -> None:
     stock.sync_order(order, ordered_products(order), STOCK_STATES[order.status], user=user)
 
 
+def status_changed(order: Order, *, user=None) -> None:
+    """Follow a new order status: move the stock now, email the customer after the commit."""
+    sync_order_stock(order, user=user)
+    transaction.on_commit(partial(emails.send_status_email, order.pk, order.status))
+
+
 def set_status(queryset, status: str, *, user=None) -> int:
     """
     Change the status of the given orders or pre-orders (an admin action).
 
-    For orders the stock follows: cancelling releases the reserve, shipping writes the goods
-    off. Raises `StockError` (and changes nothing) when a cancelled order cannot be reserved
-    again.
+    For orders the stock follows (cancelling releases the reserve, shipping writes the goods
+    off) and the customer is emailed about the new status. Raises `StockError` (and changes
+    nothing) when a cancelled order cannot be reserved again.
     """
     with transaction.atomic():
         # A plain queryset: the admin one has aggregates, which cannot be locked.
@@ -145,7 +151,7 @@ def set_status(queryset, status: str, *, user=None) -> int:
         for obj in objects:
             obj.status, obj.updated_at = status, timezone.now()
             if isinstance(obj, Order):
-                sync_order_stock(obj, user=user)
+                status_changed(obj, user=user)
         fields = ["status", "updated_at"]
         if hasattr(queryset.model, "history"):
             return bulk_update_with_history(objects, queryset.model, fields)

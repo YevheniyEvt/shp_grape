@@ -24,6 +24,9 @@ env = environ.Env(
 environ.Env.read_env(BASE_DIR / ".env")
 
 SECRET_KEY = env("SECRET_KEY")
+# Salt of the key that encrypts secrets in the database (the SMTP password). Set a random value
+# in production and never change it there, or the saved password becomes unreadable.
+SALT_KEY = env("SALT_KEY", default="development-salt")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
@@ -55,12 +58,14 @@ INSTALLED_APPS = [
     "simple_history",
     "django_prose_editor",
     "solo",
+    "django_tasks_db",
     # Local
     "apps.core",
     "apps.catalog",
     "apps.content",
     "apps.orders",
     "apps.inventory",
+    "apps.notifications",
     # Must be last: deletes files of removed or replaced FileFields.
     "django_cleanup.apps.CleanupConfig",
 ]
@@ -208,16 +213,33 @@ CACHES = {
 
 
 # Email
-# Notifications go to the email from the site settings; the console backend prints them in dev.
+# The mailbox is set up in the admin (apps.notifications); until then emails go to the fallback
+# backend (the console in development). Recipients of notifications are set in the admin too.
 
 MAILERS = {
     "default": {
-        "BACKEND": env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"),
+        "BACKEND": "apps.notifications.backend.SiteEmailBackend",
+        "OPTIONS": {
+            "fallback": env(
+                "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+            ),
+        },
     },
 }
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Vineyard <noreply@localhost>")
 # Public address of the Django site, used for admin links in notification emails.
 BACKEND_URL = env("BACKEND_URL", default="http://127.0.0.1:8000")
+
+
+# Background tasks (django.tasks): emails are sent outside the request. In development the
+# immediate backend runs a task at once; production uses the database queue and
+# `manage.py db_worker` (`just worker`).
+
+TASKS = {
+    "default": {
+        "BACKEND": env("TASKS_BACKEND", default="django.tasks.backends.immediate.ImmediateBackend"),
+    },
+}
 
 
 # Django REST Framework
@@ -290,6 +312,8 @@ LOGGING = {
         "django": {"handlers": ["console", "telegram"], "level": LOG_LEVEL, "propagate": False},
         # httpx logs request URLs at INFO, and Telegram Bot API URLs contain the bot token.
         "httpx": {"level": "WARNING"},
+        # Every task start and finish is logged at INFO: too noisy for each email.
+        "django.tasks": {"level": "WARNING"},
         "httpcore": {"level": "WARNING"},
         # Dozens of INFO lines about glyphs per PDF.
         "fontTools": {"level": "WARNING"},

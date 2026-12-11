@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shp_grape\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:07+0200\n"
+"POT-Creation-Date: 2026-12-11 21:35+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,10 +15,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
-"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
-"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
-"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
 
 msgid "varieties"
 msgstr "сорти"
@@ -26,7 +23,8 @@ msgstr "сорти"
 msgid "Add photos"
 msgstr "Додати фото"
 
-msgid "Select several files at once; they are added after the existing photos."
+msgid ""
+"Select several files at once; they are added after the existing photos."
 msgstr "Виберіть одразу кілька файлів — їх буде додано після наявних фото."
 
 msgid "ZIP archive"
@@ -470,8 +468,8 @@ msgid ""
 "A wide photo (at least 1920 px) shown softly behind the pages. Leave empty "
 "to use the built-in grape illustration."
 msgstr ""
-"Широке фото (щонайменше 1920 px), яке м'яко просвічує за сторінками. Залиште "
-"порожнім, щоб використати вбудовану ілюстрацію винограду."
+"Широке фото (щонайменше 1920 px), яке м'яко просвічує за сторінками. Залиште"
+" порожнім, щоб використати вбудовану ілюстрацію винограду."
 
 msgid "site settings"
 msgstr "налаштування сайту"
@@ -599,6 +597,18 @@ msgstr "Сторінки"
 
 msgid "Useful links"
 msgstr "Корисні посилання"
+
+msgid "Mail"
+msgstr "Пошта"
+
+msgid "Mail settings"
+msgstr "Налаштування пошти"
+
+msgid "Recipients"
+msgstr "Отримувачі"
+
+msgid "Failed emails"
+msgstr "Невдалі листи"
 
 msgid "Access"
 msgstr "Доступ"
@@ -739,7 +749,8 @@ msgid "Add row"
 msgstr "Додати рядок"
 
 msgid "After you’ve created a user, you’ll be able to edit more user options."
-msgstr "Після створення користувача можна буде змінити інші його налаштування."
+msgstr ""
+"Після створення користувача можна буде змінити інші його налаштування."
 
 msgid "All applications"
 msgstr "Усі розділи"
@@ -1171,10 +1182,11 @@ msgid "Only %(count)d of %(product)s is free to write off."
 msgstr "Для списання вільно лише %(count)d: %(product)s."
 
 #, python-format
-msgid "%(reserved)d of %(product)s are reserved for orders: cancel them first."
+msgid ""
+"%(reserved)d of %(product)s are reserved for orders: cancel them first."
 msgstr ""
-"%(reserved)d од. (%(product)s) зарезервовано під замовлення: спершу скасуйте "
-"їх."
+"%(reserved)d од. (%(product)s) зарезервовано під замовлення: спершу скасуйте"
+" їх."
 
 msgid "Upload an XLSX or CSV file."
 msgstr "Надішліть файл XLSX або CSV."
@@ -1225,6 +1237,223 @@ msgid ""
 msgstr ""
 "Ви просили повідомити, коли товар з'явиться. Цей лист надсилаємо лише один "
 "раз."
+
+msgid "New order (staff)"
+msgstr "Нове замовлення (власнику)"
+
+msgid "Order confirmation"
+msgstr "Підтвердження замовлення"
+
+msgid "Order status change"
+msgstr "Зміна статусу замовлення"
+
+msgid "New pre-order"
+msgstr "Нове передзамовлення"
+
+msgid "Contact form message"
+msgstr "Повідомлення з форми контактів"
+
+msgid "Back in stock"
+msgstr "З'явилось у наявності"
+
+msgid "password"
+msgstr "пароль"
+
+msgid "Leave empty to keep the saved password."
+msgstr "Залиште порожнім, щоб не змінювати збережений пароль."
+
+msgid "saved"
+msgstr "збережено"
+
+msgid "not set"
+msgstr "не задано"
+
+msgid "A Gmail app password has 16 letters. Copy it from the Google page."
+msgstr ""
+"Пароль застосунку Gmail має 16 літер. Скопіюйте його зі сторінки Google."
+
+msgid "How to send from Gmail:"
+msgstr "Як надсилати з Gmail:"
+
+msgid "Turn on 2-Step Verification in the Google account."
+msgstr "Увімкніть двоетапну перевірку в обліковому записі Google."
+
+msgid "Create an app password on the page"
+msgstr "Створіть пароль застосунку на сторінці"
+
+msgid "App passwords"
+msgstr "Паролі застосунків"
+
+msgid ""
+"Enter the Gmail address as the login and the 16 letters as the password."
+msgstr "Вкажіть адресу Gmail як логін, а 16 літер — як пароль."
+
+msgid "Save, then press «Send a test email»."
+msgstr "Збережіть, потім натисніть «Надіслати тестовий лист»."
+
+msgid "Mailbox"
+msgstr "Поштова скринька"
+
+msgid "Emails to customers"
+msgstr "Листи клієнтам"
+
+msgid "Send a test email"
+msgstr "Надіслати тестовий лист"
+
+msgid "Add an email to your user or a recipient first."
+msgstr "Додайте email своєму користувачу або хоча б одного отримувача."
+
+#, python-format
+msgid "The test email is sent to %(email)s."
+msgstr "Тестовий лист надіслано на %(email)s."
+
+msgid "Notify about"
+msgstr "Повідомляти про"
+
+msgid ""
+"The server did not accept the login or the password. For Gmail use an app "
+"password, not the account password."
+msgstr ""
+"Сервер не прийняв логін або пароль. Для Gmail потрібен пароль застосунку, а "
+"не пароль облікового запису."
+
+msgid ""
+"The server closed the connection. Check the login and the password (for "
+"Gmail an app password of 16 letters) and the encryption."
+msgstr ""
+"Сервер розірвав з'єднання. Перевірте логін і пароль (для Gmail — пароль "
+"застосунку з 16 літер) та шифрування."
+
+msgid "The server refused the recipient address."
+msgstr "Сервер відхилив адресу отримувача."
+
+msgid "The server refused the sender address. For Gmail leave it empty."
+msgstr "Сервер відхилив адресу відправника. Для Gmail залиште її порожньою."
+
+msgid ""
+"The encryption does not match the port: STARTTLS uses 587, SSL uses 465."
+msgstr "Шифрування не відповідає порту: STARTTLS працює з 587, SSL — з 465."
+
+msgid "The SMTP server name is not found. Check the server address."
+msgstr "SMTP-сервер не знайдено. Перевірте адресу сервера."
+
+msgid ""
+"Cannot connect to the SMTP server. Check the server, the port and the "
+"encryption."
+msgstr ""
+"Не вдається з'єднатися з SMTP-сервером. Перевірте сервер, порт і шифрування."
+
+msgid "The email could not be sent."
+msgstr "Не вдалося надіслати лист."
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (порт 587)"
+
+msgid "SSL (port 465)"
+msgstr "SSL (порт 465)"
+
+msgid "none"
+msgstr "без шифрування"
+
+msgid "new order"
+msgstr "нове замовлення"
+
+msgid "new pre-order"
+msgstr "нове передзамовлення"
+
+msgid "contact form message"
+msgstr "повідомлення з форми контактів"
+
+msgid "order confirmation"
+msgstr "підтвердження замовлення"
+
+msgid "order status change"
+msgstr "зміна статусу замовлення"
+
+msgid "back in stock"
+msgstr "з'явилось у наявності"
+
+msgid "SMTP server"
+msgstr "SMTP-сервер"
+
+msgid "port"
+msgstr "порт"
+
+msgid "encryption"
+msgstr "шифрування"
+
+msgid "login"
+msgstr "логін"
+
+msgid "For Gmail: the full Gmail address."
+msgstr "Для Gmail — повна адреса Gmail."
+
+msgid "For Gmail: an app password (16 letters), not the account password."
+msgstr ""
+"Для Gmail — пароль застосунку (16 літер), а не пароль облікового запису."
+
+msgid "sender name"
+msgstr "ім'я відправника"
+
+msgid "Shown to recipients, e.g. the site name."
+msgstr "Його бачать отримувачі, наприклад назва сайту."
+
+msgid "sender address"
+msgstr "адреса відправника"
+
+msgid "Leave empty to send from the login address (required by Gmail)."
+msgstr "Залиште порожнім, щоб надсилати з адреси логіна (так вимагає Gmail)."
+
+msgid "order status changes"
+msgstr "зміни статусу замовлення"
+
+msgid "Confirmed, shipped and cancelled orders."
+msgstr "Замовлення підтверджено, відправлено або скасовано."
+
+msgid "mail settings"
+msgstr "налаштування пошти"
+
+msgid "active"
+msgstr "активний"
+
+msgid "orders"
+msgstr "замовлення"
+
+msgid "pre-orders"
+msgstr "передзамовлення"
+
+msgid "contact form messages"
+msgstr "повідомлення з форми контактів"
+
+msgid "recipient"
+msgstr "отримувач"
+
+msgid "recipients"
+msgstr "отримувачі"
+
+msgid "time"
+msgstr "час"
+
+msgid "attempts"
+msgstr "спроб"
+
+msgid "error"
+msgstr "помилка"
+
+msgid "failed email"
+msgstr "невдалий лист"
+
+msgid "failed emails"
+msgstr "невдалі листи"
+
+msgid "Fill in the login and the password first."
+msgstr "Спершу заповніть логін і пароль."
+
+msgid "Test email from the website"
+msgstr "Тестовий лист із сайту"
+
+msgid "The mail settings work: the website can send emails."
+msgstr "Налаштування пошти працюють: сайт може надсилати листи."
 
 #, python-brace-format
 msgid "Nothing was changed: {error}"
@@ -1313,12 +1542,16 @@ msgid "Orders: %(numbers)s"
 msgstr "Замовлення: %(numbers)s"
 
 #, python-format
+msgid "New order %(number)s"
+msgstr "Нове замовлення %(number)s"
+
+#, python-format
 msgid "Order %(number)s"
 msgstr "Замовлення %(number)s"
 
 #, python-format
-msgid "New order %(number)s"
-msgstr "Нове замовлення %(number)s"
+msgid "Order %(number)s: %(status)s"
+msgstr "Замовлення %(number)s: %(status)s"
 
 #, python-format
 msgid "New pre-order from %(name)s"
@@ -1341,7 +1574,8 @@ msgid "phone"
 msgstr "телефон"
 
 msgid ""
-"Language of the site when the request was sent; the customer's emails use it."
+"Language of the site when the request was sent; the customer's emails use "
+"it."
 msgstr "Мова сайту під час надсилання; листи клієнту надсилаються цією мовою."
 
 msgid "new"
@@ -1383,9 +1617,6 @@ msgstr "примітка адміністратора"
 msgid "Visible only in the admin."
 msgstr "Видно лише в адмінці."
 
-msgid "orders"
-msgstr "замовлення"
-
 msgid "Can edit every field of an order"
 msgstr "Може змінювати всі поля замовлення"
 
@@ -1411,9 +1642,6 @@ msgid "Varieties, types and quantities in free form."
 msgstr "Сорти, тип і кількість у довільній формі."
 
 msgid "pre-order"
-msgstr "передзамовлення"
-
-msgid "pre-orders"
 msgstr "передзамовлення"
 
 msgid "Can edit every field of a pre-order"
@@ -1480,8 +1708,22 @@ msgstr ""
 "Дякуємо за замовлення %(number)s! Ми скоро зв'яжемося з вами, щоб "
 "підтвердити його й домовитися про доставку."
 
-msgid "New pre-order"
-msgstr "Нове передзамовлення"
+#, python-format
+msgid "Your order %(number)s is confirmed. We are preparing it for shipping."
+msgstr ""
+"Ваше замовлення %(number)s підтверджено. Готуємо його до відправлення."
+
+#, python-format
+msgid "Your order %(number)s has been shipped."
+msgstr "Ваше замовлення %(number)s відправлено."
+
+#, python-format
+msgid ""
+"Your order %(number)s has been cancelled. If this is unexpected, please "
+"reply to this email or call us."
+msgstr ""
+"Ваше замовлення %(number)s скасовано. Якщо це несподівано, дайте відповідь "
+"на цей лист або зателефонуйте нам."
 
 msgid "Some items in your cart have changed. Please check the cart."
 msgstr "Деякі позиції в кошику змінилися. Перевірте, будь ласка, кошик."

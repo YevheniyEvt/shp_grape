@@ -7,8 +7,8 @@ from django.core.cache import cache
 
 from apps.catalog.models import Variety
 from apps.catalog.tests.factories import VarietyFactory
-from apps.content.models import SiteSettings
 from apps.inventory.tests.factories import add_product
+from apps.notifications.models import NotificationRecipient
 
 OWNER_EMAIL = "owner@example.com"
 
@@ -23,9 +23,8 @@ def _clear_cache() -> Iterator[None]:
 
 @pytest.fixture
 def owner_email(db) -> str:
-    settings = SiteSettings.get_solo()
-    settings.email = OWNER_EMAIL
-    settings.save()
+    """The owner, subscribed to every staff notification."""
+    NotificationRecipient.objects.create(email=OWNER_EMAIL)
     return OWNER_EMAIL
 
 

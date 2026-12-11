@@ -11,9 +11,10 @@ STORAGES = {
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 
-MAILERS = {
-    "default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend"},
-}
+# Django's test setup replaces MAILERS with locmem; tests of the site backend enable it.
+
+# Tasks run at once, so emails land in `mail.outbox` right after the commit.
+TASKS = {"default": {"BACKEND": "django.tasks.backends.immediate.ImmediateBackend"}}
 
 CACHES = {
     "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},

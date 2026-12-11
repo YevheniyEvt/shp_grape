@@ -165,7 +165,7 @@ class OrderAdmin(
     def save_model(self, request: HttpRequest, obj: Order, form, change: bool) -> None:
         super().save_model(request, obj, form, change)
         if "status" in form.changed_data:
-            services.sync_order_stock(obj, user=request.user)
+            services.status_changed(obj, user=request.user)
 
     @display(
         description=_("status"),
